@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Floor Game · Punch List</title>
+<meta name="description" content="Twenty players change their own rules every week. Six vote as a bloc. The others can leave. Change the rules and see what keeps the game alive. A Punch List experiment by Daniel Glaessl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+:root {
+  --paper:#f3f5f2; --sheet:#fbfcfa; --ink:#1a1f1c; --soft:#57605a; --line:#c7cec8; --grid:#e3e7e3; --redline:#c8402b;
+  --capture:#2a78d6; --frozen:#eb6834; --stalled:#eda100; --dead:#4a524d; --emptied:#9aa39d; --okfill:#dfe4df; --crisis:#f2d58a;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"Source Serif 4",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper:#0f1311; --sheet:#151a17; --ink:#e6e9e5; --soft:#9aa39d; --line:#333b36; --grid:#242b27; --redline:#f26b52;
+  --capture:#3987e5; --frozen:#d95926; --stalled:#c98500; --dead:#b9c0bb; --emptied:#6f7873; --okfill:#2a322d; --crisis:#6b5a24; color-scheme:dark } }
+:root[data-theme="dark"] {
+  --paper:#0f1311; --sheet:#151a17; --ink:#e6e9e5; --soft:#9aa39d; --line:#333b36; --grid:#242b27; --redline:#f26b52;
+  --capture:#3987e5; --frozen:#d95926; --stalled:#c98500; --dead:#b9c0bb; --emptied:#6f7873; --okfill:#2a322d; --crisis:#6b5a24; color-scheme:dark }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:1.0625rem; line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:clamp(16px,4vw,40px) }
+.sheet { max-width:1000px; margin:0 auto; background:var(--sheet); border:1.5px solid var(--ink); padding:clamp(18px,4vw,44px); display:grid; gap:clamp(30px,5vw,48px) }
+.sheet > * { min-width:0 }
+.mono { font-family:var(--mono); font-size:.72rem; letter-spacing:.11em; text-transform:uppercase; color:var(--soft) }
+h1 { font-family:var(--display); font-weight:800; font-stretch:68%; font-size:clamp(2.6rem,9vw,5rem); line-height:.9; text-transform:uppercase; margin:.3em 0 .25em; text-wrap:balance }
+h1 em { font-style:normal; color:var(--redline) }
+h2 { font-family:var(--display); font-weight:800; font-stretch:72%; font-size:1.6rem; line-height:1.1; margin:0 0 .4em; text-wrap:balance }
+h3 { font-family:var(--display); font-weight:700; font-stretch:78%; font-size:1.15rem; margin:0 0 .3em }
+p { margin:0 0 .7em; max-width:68ch } .lede { font-size:1.2rem; font-style:italic }
+.note { border:1.5px dashed var(--redline); padding:12px 14px; font-size:.95rem }
+.note strong { font-family:var(--display); font-stretch:76% }
+section { display:grid; gap:14px } section > * { min-width:0 }
+.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin:0; padding:0; list-style:none }
+.facts li { border-top:1.5px solid var(--ink); padding-top:8px; font-size:.93rem }
+.facts b { display:block; font-family:var(--display); font-stretch:70%; font-weight:800; font-size:1.9rem; line-height:1.05; margin-bottom:4px }
+.facts li.x b { color:var(--soft) }
+.rules { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); margin:0; padding:0; list-style:none }
+.rules li { border-top:1.5px solid var(--line); padding-top:8px; font-size:.95rem } .rules b { font-family:var(--display); font-stretch:80%; display:block }
+.seg { display:flex; flex-wrap:wrap; gap:6px }
+.seg button, .btn { font:500 .78rem var(--mono); letter-spacing:.02em; color:var(--ink); background:transparent; border:1.5px solid var(--line); padding:7px 10px; cursor:pointer; border-radius:2px }
+.seg button[aria-pressed="true"] { background:var(--ink); color:var(--sheet); border-color:var(--ink) }
+.seg button:hover, .btn:hover { border-color:var(--ink) }
+.btn.primary { background:var(--redline); border-color:var(--redline); color:#fff }
+.btn:disabled { opacity:.5; cursor:default }
+button:focus-visible, input:focus-visible { outline:2px solid var(--redline); outline-offset:2px }
+.presets { display:flex; flex-wrap:wrap; gap:6px }
+.presets button { font:600 .8rem var(--display); font-stretch:80%; letter-spacing:.02em; text-transform:uppercase; color:var(--ink); background:transparent; border:1.5px solid var(--ink); padding:7px 11px; cursor:pointer; border-radius:2px }
+.presets button[aria-pressed="true"] { background:var(--ink); color:var(--sheet) }
+.card { border-left:3px solid var(--redline); padding:4px 0 4px 12px; font-size:.95rem; min-height:3em }
+.card b { font-family:var(--display); font-stretch:78% }
+.controls { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); border-block:1px solid var(--line); padding-block:16px }
+.ctl { display:grid; gap:6px; align-content:start } .ctl > span { font:500 .7rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--soft) }
+.checks { display:flex; flex-wrap:wrap; gap:6px 14px; font:500 .78rem var(--mono) } .checks label { display:flex; gap:5px; align-items:center; cursor:pointer }
+.checks input { accent-color:var(--redline) }
+.actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.board { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:20px; align-items:start }
+@media (max-width:720px) { .board { grid-template-columns:minmax(0,1fr) } }
+.status { font-family:var(--display); font-stretch:74%; font-weight:800; font-size:1.7rem; line-height:1.05 }
+.status small { display:block; font:500 .74rem var(--mono); color:var(--soft); letter-spacing:.06em; text-transform:uppercase; margin-bottom:4px }
+.counts { font:500 .8rem var(--mono); color:var(--soft); margin:.4em 0 .6em }
+.chips { display:flex; flex-wrap:wrap; gap:5px } .chips span { font:500 .68rem var(--mono); border:1.5px solid var(--ink); padding:2px 6px; border-radius:2px }
+.chips span.off { border-color:var(--line); color:var(--soft); text-decoration:line-through }
+svg, canvas { display:block; width:100%; height:auto }
+canvas.tl { cursor:pointer; border:1px solid var(--line) }
+.axis { display:flex; justify-content:space-between; font:500 .66rem var(--mono); color:var(--soft); margin-top:3px }
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; font:500 .74rem var(--mono); color:var(--soft) }
+.legend i { display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:-1px }
+.verdict { font:500 .85rem var(--mono); }
+.chart { display:grid; gap:7px }
+.chart .r { display:grid; grid-template-columns:minmax(0,200px) minmax(0,1fr) 64px; gap:10px; align-items:center }
+.chart .nm { font:500 .76rem/1.25 var(--mono); color:var(--ink) }
+.chart .hv { font:600 .95rem var(--display); font-stretch:80%; text-align:right; font-variant-numeric:tabular-nums }
+.chart .hd { font:500 .64rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--soft) }
+.chart .hd.h { text-align:right }
+.chart .r.ref .nm { color:var(--soft) }
+.stack { display:flex; height:22px; background:var(--grid) } .stack span { height:100%; min-width:0 }
+.chart .sub { font:500 .66rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin-top:6px }
+@media (max-width:560px) { .chart .r { grid-template-columns:minmax(0,1fr) 56px } .chart .r .nm { grid-column:1 / -1 } }
+.take { font-family:var(--display); font-stretch:80%; font-weight:600; font-size:1.05rem; margin:.1em 0 .3em; max-width:70ch }
+.two { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:30px 28px } .two > * { min-width:0 }
+.hist { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px }
+.hist article { border-top:1.5px solid var(--ink); padding-top:10px; display:grid; gap:6px; align-content:start; font-size:.94rem }
+.hist article p { margin:0 }
+.hist .fit { font:500 .72rem var(--mono); letter-spacing:.08em; text-transform:uppercase }
+.hist .fit.no { color:var(--redline) }
+.tablewrap { overflow-x:auto } table { border-collapse:collapse; font-size:.9rem; width:100%; font-variant-numeric:tabular-nums }
+th { font:500 .68rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--soft); text-align:left; border-bottom:1.5px solid var(--ink); padding:6px 8px }
+td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top }
+ul.plain { padding-left:1.1em; margin:0; font-size:.95rem; max-width:72ch } ul.plain li { margin-bottom:.35em }
+a { color:var(--ink) }
+.prog { height:4px; background:var(--grid) } .prog i { display:block; height:100%; width:0; background:var(--redline) }
+
+
+/* site additions: the drawing-sheet frame of punchlistnotes.com */
+.sheet { background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:24px 24px; outline:1px solid var(--line); outline-offset:6px }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --grid:#1d2420 } }
+.top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px }
+.top a { font:500 .72rem var(--mono); letter-spacing:.11em; text-transform:uppercase; color:var(--ink); text-decoration:none; border-bottom:1.5px solid var(--redline) }
+.group { display:grid; gap:6px }
+.group > span { font:500 .7rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--soft) }
+.runs .r .nm button { font:500 .66rem var(--mono); background:none; border:0; color:var(--soft); cursor:pointer; padding:0; text-decoration:underline }
+.share { font:500 .72rem var(--mono); color:var(--soft) }
+.predict { border:1.5px solid var(--ink); padding:12px 14px; display:grid; gap:6px }
+.predict b { font-family:var(--display); font-stretch:76% }
+.hist .fit.part { color:var(--soft) }
+.titleblock { border:1.5px solid var(--ink); font-family:var(--mono); font-size:.75rem; line-height:1.35; display:grid; grid-template-columns:1fr 1fr; max-width:420px; justify-self:end; width:100% }
+.titleblock div { padding:8px 10px; border-bottom:1px solid var(--ink); display:grid; gap:2px; min-width:0 }
+.titleblock div:nth-child(odd) { border-right:1px solid var(--ink) }
+.titleblock .wide { grid-column:1 / -1; border-right:0 }
+.titleblock div:last-child, .titleblock div:nth-last-child(2):not(.wide) { border-bottom:0 }
+.titleblock span { font-size:.625rem; letter-spacing:.12em; text-transform:uppercase; color:var(--soft) }
+.titleblock strong { font-weight:500; overflow-wrap:anywhere }
+.titleblock .wide strong { font-family:var(--display); font-stretch:68%; font-weight:800; font-size:1.375rem; text-transform:uppercase }
+.adv summary { cursor:pointer; font:500 .78rem var(--mono); letter-spacing:.04em; padding:6px 0 }
+.adv[open] summary { margin-bottom:10px }
+.help { font:400 .72rem/1.35 var(--mono); color:var(--soft); display:block }
+.ctl input[type=number], .ctl input[type=text], .ctl select, .row select, .row input { font:500 .8rem var(--mono); color:var(--ink); background:var(--sheet); border:1.5px solid var(--line); padding:6px 8px; border-radius:2px; min-width:0; max-width:100% }
+.ctl input[aria-invalid=true] { border-color:var(--redline) }
+.studyform { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)) }
+.row { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+.linkish { font:500 .68rem var(--mono); background:none; border:0; color:var(--soft); text-decoration:underline; cursor:pointer; padding:0 }
+.filebtn { display:inline-flex; align-items:center } .filebtn input { position:absolute; width:1px; height:1px; opacity:0 }
+.filebtn:focus-within { outline:2px solid var(--redline); outline-offset:2px }
+.cite { font:400 .8rem/1.45 var(--mono); margin:0; max-width:80ch; overflow-wrap:anywhere }
+#studyTable td, #studyTable th { white-space:nowrap } #studyTable td:nth-child(2) { white-space:normal; min-width:200px }
+.hero { margin:1.1em 0 .3em } .hero canvas { border:1px solid var(--line) }
+.herocap { margin:.2em 0 .6em; min-height:3.4em; max-width:none } .herocap .btn { padding:3px 10px; font-size:.7rem; margin-left:6px }
+.heronote { font-size:.92rem; color:var(--soft); max-width:72ch; margin:0 0 .4em }
+</style>
+</head>
+<body>
+<main class="sheet">
+<header>
+  <div class="top"><span class="mono">Sheet X-03 · Experiment · The Floor Game</span><a href="/">Punch List</a></div>
+  <h1>The <em>Floor</em> Game</h1>
+  <p class="lede">Twenty players change their own rules every week. Six of them vote as a bloc and want control. The others can leave. Once they have left, what brings the game back?</p>
+  <div class="hero"><canvas id="hero" width="900" height="360" role="img" aria-label="Animated chart: players in 40 simulated games over 63 years, one set of rules at a time"></canvas></div>
+  <div class="legend" id="heroLegend"></div>
+  <p class="herocap"><span id="heroText"></span><br><span class="mono" id="heroStep"></span> <button class="btn ghost" id="heroLoad" type="button">Play these rules</button> <button class="btn ghost" id="heroNext" type="button">Next rules</button></p>
+  <p class="heronote">Each line is one game: how many players it has, week by week, over 63 years. Forty games run in your browser for each set of rules, then the next set follows. A line stays grey while its game stands and takes the colour of how the game ended from the week the ending began. The dashed line marks year 33, where the experiment takes its reading.</p>
+  <p>Change the rules and find out. The answers from the full experiment are published with the paper <em>Exit Without Voice</em>. Until then, this page is a game: make a guess, then play.</p>
+</header>
+
+
+
+<section aria-labelledby="h-how">
+  <h2 id="h-how">How the game works</h2>
+  <ul class="rules">
+    <li><b>Players</b>Twenty at the start. Six form a bloc that votes together and wants control of the rules. The rest cooperate.</li>
+    <li><b>Each week</b>Players propose rule changes, vote and ask judges to settle disputes. Turnout is the share who vote. Agora, the real game this is built on, has 0.375.</li>
+    <li><b>Protections</b>Agora's own: bigger majorities for higher rules, a rule against freezing the game, calls for judgement, a quorum, public fora and regular elections.</li>
+    <li><b>Exit</b>Cooperators who are unhappy leave. Newcomers arrive. Bloc members can leave too.</li>
+    <li><b>Lost by exit</b>The bloc holds a majority because the others left, for a year or more. Not by winning a vote: by being the ones who stayed.</li>
+    <li><b>Healthy</b>Not captured, frozen, stuck or dead. The test point is year 33, Agora's age today. A game runs 63 years.</li>
+  </ul>
+</section>
+
+
+<section aria-labelledby="h-guess">
+  <h2 id="h-guess">Before you play: two guesses</h2>
+  <div class="predict">
+    <p><b>1. A right of return.</b> Players who left may come back. Does that bring a lost game back to health, or does it only stop games being lost?</p>
+    <p><b>2. A participation floor.</b> Every change needs a minimum number of yes votes, so a small bloc cannot pass rules alone. Does the game survive the floor?</p>
+  </div>
+  <p>Both were tested in a preregistered experiment: the predictions were written down and frozen before any game was played.</p>
+</section>
+
+
+<section aria-labelledby="h-play">
+  <h2 id="h-play">Play it</h2>
+  <p>Pick a rule set or a moment in history, change any rule, then watch one game or run 300. Each run uses fresh random draws, so two runs of the same rules differ by a few points. Runs stay on the board so you can compare rule sets.</p>
+  <div class="group"><span>Rule sets</span><div class="presets" id="rulesets" role="group" aria-label="Rule sets"></div></div>
+  <div class="group"><span>Moments in history</span><div class="presets" id="history" role="group" aria-label="Moments in history"></div></div>
+  <div class="card" id="presetCard" aria-live="polite"></div>
+  <div class="controls" id="controls"></div>
+  <details class="adv" id="advBox"><summary>More rules: exact values for every setting</summary>
+    <p class="note" id="advNote" hidden><strong>Outside the tested settings.</strong> The experiment calibrated and reviewed the game at the settings in the buttons above. Other values run the same code, but nobody has checked that the game behaves sensibly there. Say so if you report them.</p>
+    <div class="controls" id="advControls"></div>
+  </details>
+  <div class="actions">
+    <button class="btn primary" id="playOne">Play one game</button>
+    <button class="btn" id="pause" disabled>Pause</button>
+    <span class="seg" id="speed" role="group" aria-label="Speed"></span>
+    <button class="btn primary" id="runMany">Run 300 games</button>
+    <button class="btn" id="copyLink">Copy link to these rules</button>
+    <span class="share" id="shareMsg" aria-live="polite"></span>
+  </div>
+
+  <div class="board">
+    <div>
+      <div class="status" id="stat"><small>Year 0</small>Press play</div>
+      <div class="counts" id="counts">Cooperators in ink, bloc in red, empty seats in outline.</div>
+      <svg id="seats" viewBox="0 0 400 170" role="img" aria-label="Seats in the game"></svg>
+      <div class="chips" id="chips" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <div class="mono" style="margin-bottom:4px">Who is in the game <span id="seedLab"></span></div>
+      <canvas class="tl" id="pop" width="1000" height="200" aria-label="Players over time; click to jump"></canvas>
+      <canvas class="tl" id="strip" width="1000" height="26" style="border-top:0" aria-label="State of the game each week; click to jump"></canvas>
+      <div class="axis"><span>Year 0</span><span>Year 33</span><span>Year 63</span></div>
+      <div class="legend" id="stripLegend" style="margin-top:8px"></div>
+      <p class="verdict" id="gameEnd" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <div id="manyOut" hidden>
+    <h3>Your runs, 300 games each</h3>
+    <div class="legend" id="runLegend"></div>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="chart runs" id="manyChart" style="margin-top:10px"></div>
+  </div>
+</section>
+
+
+<section aria-labelledby="h-study">
+  <h2 id="h-study">Run your own study</h2>
+  <p>Collect settings, run them all with the same random draws, and download the results. Every setting gets the same seeds, so the differences between rows come from the rules, not from luck. A study file lets anyone rerun your study exactly, here or with the model code.</p>
+  <div class="studyform">
+    <label class="ctl"><span>Study name</span><input type="text" id="studyName" maxlength="120" placeholder="e.g. Return rate and turnout"></label>
+    <label class="ctl"><span>Games per setting</span><select id="studyN"></select></label>
+    <div class="ctl"><span>First seed</span><div class="row"><input type="number" id="studySeed" min="1" step="1" inputmode="numeric" aria-label="First seed"><button type="button" class="btn" id="newSeed">New</button></div></div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn" id="addCurrent">Add the current rules</button>
+    <span class="row"><select id="sweepK" aria-label="Rule to sweep"></select><input type="text" id="sweepV" placeholder="0, 0.5, 1, 2" aria-label="Values to sweep, separated by commas"><button type="button" class="btn" id="addSweep">Add a sweep</button></span>
+  </div>
+  <p class="share" id="studyEst"></p>
+  <div class="actions">
+    <button type="button" class="btn primary" id="runStudy">Run study</button>
+    <button type="button" class="btn" id="stopStudy" hidden>Stop</button>
+    <button type="button" class="btn" id="clearStudy">Clear</button>
+    <span class="share" id="studyMsg" aria-live="polite"></span>
+  </div>
+  <div class="prog" id="studyProg" hidden><i></i></div>
+  <div class="tablewrap" id="studyTable"></div>
+  <div class="legend" id="studyLegend"></div>
+  <div class="chart" id="studyChart"></div>
+  <div class="actions">
+    <button type="button" class="btn" id="dlSummary">Download summary (CSV)</button>
+    <button type="button" class="btn" id="dlGames">Download every game (CSV)</button>
+    <button type="button" class="btn" id="dlStudy">Download study file</button>
+    <label class="btn filebtn">Open a study file<input type="file" id="openStudy" accept=".json,application/json"></label>
+    <button type="button" class="btn" id="saveLocal">Save in this browser</button>
+    <button type="button" class="btn" id="dlModel">Download the model code</button>
+  </div>
+  <p class="share">The model code comes as three files: <code>sim10.js</code>, its data <code>borrowing-schedule.json</code>, and <code>reproduce-study.js</code>. Put them in one folder with a study file and run <code>node reproduce-study.js my-study.floorgame.json</code> to rerun it game for game.</p>
+  <div class="ctl"><span>Saved in this browser</span><div id="savedList"></div></div>
+  <div class="ctl"><span>How to cite</span><p class="cite" id="citeBox"></p><small class="help" id="modelId"></small></div>
+  <p class="share">Nothing leaves your device: the games run in your browser, and saving keeps a copy in this browser only. Download the study file to keep it.</p>
+</section>
+
+
+<section aria-labelledby="h-hist">
+  <h2 id="h-hist">Eighteen moments in history, as rule settings</h2>
+  <p>Each is an analogy, not a test. The game has 20 players and no outside world, so only the direction of the rules carries over. Load one and see whether the game behaves the way history did.</p>
+  
+  <div class="hist" id="hist"></div>
+</section>
+
+<section aria-labelledby="h-lim">
+  <h2 id="h-lim">What this is, and what it is not</h2>
+  <ul class="plain">
+    <li>A model of one nomic game, Agora, calibrated on its public record since 1993. Not a model of a country.</li>
+    <li>The experiment's claims were written down and frozen before the run. They are judged in the paper, not on this page.</li>
+    
+    <li>The game has no way for voice to act outside the rules. Crowds in the street are not in it.</li>
+    <li>The page runs the same code as the preregistered run, in your browser, with other random draws. Nothing you do here is sent anywhere.</li>
+  </ul>
+  <p>What would a way back for voice look like, when the vote itself is gone?</p>
+</section>
+
+
+
+<section aria-labelledby="h-src">
+  <h2 id="h-src">Sources</h2>
+  <ul class="plain">
+    <li>Agora Nomic, the game's rules and records since 1993: <a href="https://agoranomic.org">agoranomic.org</a>. With thanks to its players, whose public record made this possible.</li>
+    <li>Albert O. Hirschman, <em>Exit, Voice, and Loyalty</em> (1970); <a href="https://www.doi.org/10.2307/2950657">"Exit, Voice, and the Fate of the German Democratic Republic"</a>, World Politics, 1993</li>
+    <li>Weimar: <a href="https://www.britannica.com/topic/Enabling-Act">Enabling Act, Britannica</a>; <a href="https://www.bundestag.de/en/parliament/history/parliamentarism/third_reich">The Third Reich, Bundestag</a></li>
+    <li>India: <a href="https://en.wikipedia.org/wiki/The_Emergency_(India)">The Emergency</a>; <a href="https://en.wikipedia.org/wiki/1977_Indian_general_election">1977 general election</a></li>
+    <li>Poland-Lithuania: <a href="https://www.britannica.com/topic/liberum-veto">Liberum veto, Britannica</a></li>
+    <li>East Germany: <a href="https://nsarchive2.gwu.edu/NSAEBB/NSAEBB290/">National Security Archive, 1989</a></li>
+    <li>Spain: <a href="https://en.wikipedia.org/wiki/Political_Reform_Law">Political Reform Law</a>; <a href="https://en.wikipedia.org/wiki/1976_Spanish_political_reform_referendum">1976 referendum</a></li>
+    <li>Athens: Thucydides, <em>History of the Peloponnesian War</em> 8.67 to 8.97 (<a href="https://fgh.perseids.org/read/greekLit/tlg0003/tlg001/1st1K-eng1/8.95.6-8.98.1">Perseus</a>); <a href="https://en.wikipedia.org/wiki/Athenian_coup_of_411_BC">Athenian coup of 411 BC</a>; <a href="https://en.wikipedia.org/wiki/Thirty_Tyrants">The Thirty</a></li>
+    <li>United States: <a href="https://en.wikipedia.org/wiki/Articles_of_Confederation">Articles of Confederation</a>; <a href="https://en.wikipedia.org/wiki/Cloture">Cloture</a></li>
+    <li>Holy Roman Empire: <a href="https://en.wikipedia.org/wiki/Perpetual_Diet_of_Regensburg">Perpetual Diet of Regensburg</a></li>
+    <li>East Germany 1961: <a href="https://en.wikipedia.org/wiki/Berlin_Wall">Berlin Wall</a></li>
+    <li>Czechoslovakia: <a href="https://en.wikipedia.org/wiki/Normalization_(Czechoslovakia)">Normalization</a></li>
+    <li>Poland: <a href="https://en.wikipedia.org/wiki/Polish_Round_Table_Agreement">Round Table Agreement</a></li>
+    <li>Finland: <a href="https://en.wikipedia.org/wiki/Lapua_Movement">Lapua Movement</a></li>
+    <li>Labour and Militant: <a href="https://en.wikipedia.org/wiki/Militant_tendency">Militant tendency</a></li>
+    <li>Wikipedia: Halfaker, Geiger, Morgan and Riedl, "The Rise and Decline of an Open Collaboration System", <em>American Behavioral Scientist</em> 57(5), 2013 (<a href="https://meta.wikimedia.org/wiki/Research:The_Rise_and_Decline">summary</a>)</li>
+    <li>German Pirate Party: <a href="https://en.wikipedia.org/wiki/Pirate_Party_Germany">Pirate Party Germany</a></li>
+    <li>England: <a href="https://en.wikipedia.org/wiki/Long_Parliament">Long Parliament</a></li>
+  </ul>
+</section>
+
+<p class="share">Model code: MIT License. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Copyright 2026 Daniel Glaessl. Use it in your own work and cite it.</p>
+
+<aside class="titleblock" aria-label="Title block">
+  <div class="wide"><span>Project</span><strong>Punch List</strong></div>
+  <div class="wide"><span>Sheet</span><strong>X-03 The Floor Game</strong></div>
+  <div><span>Author</span><strong>Daniel Glaessl</strong></div>
+  <div><span>Status</span><strong>Playable, results to follow</strong></div>
+  <div><span>Model</span><strong>Version 10</strong></div>
+  <div><span>Rev</span><strong>A</strong></div>
+</aside>
+</main>
+
+<script type="application/json" id="sched">{"source":"CCP Characteristics v5.0, constitutions in force, all countries","years":[1789,1790,1791,1792,1793,1794,1795,1796,1797,1798,1799,1800,1801,1802,1803,1804,1805,1806,1807,1808,1809,1810,1811,1812,1813,1814,1815,1816,1817,1818,1819,1820,1821,1822,1823,1824,1825,1826,1827,1828,1829,1830,1831,1832,1833,1834,1835,1836,1837,1838,1839,1840,1841,1842,1843,1844,1845,1846,1847,1848,1849,1850,1851,1852,1853,1854,1855,1856,1857,1858,1859,1860,1861,1862,1863,1864,1865,1866,1867,1868,1869,1870,1871,1872,1873,1874,1875,1876,1877,1878,1879,1880,1881,1882,1883,1884,1885,1886,1887,1888,1889,1890,1891,1892,1893,1894,1895,1896,1897,1898,1899,1900,1901,1902,1903,1904,1905,1906,1907,1908,1909,1910,1911,1912,1913,1914,1915,1916,1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"countries":[1,1,3,3,3,3,4,3,3,4,4,5,6,6,6,6,6,7,7,9,10,10,10,10,11,13,13,13,13,16,17,19,21,22,22,25,25,26,27,27,28,31,32,32,32,32,32,32,32,33,35,36,36,36,36,37,37,37,38,41,43,43,43,44,43,44,44,46,46,45,45,45,46,46,47,46,46,47,48,48,49,48,48,40,40,40,41,43,42,44,45,45,46,44,44,44,44,44,44,44,45,45,46,46,46,46,45,45,45,45,45,45,47,48,47,48,50,51,52,52,53,53,53,53,53,54,54,51,51,55,59,60,62,61,63,64,65,67,66,65,66,66,66,69,69,69,69,69,69,69,69,69,66,66,68,69,71,72,76,77,82,81,82,83,85,85,86,89,91,92,96,110,114,123,127,130,130,134,134,139,139,142,143,144,147,148,155,154,155,163,162,163,166,165,167,167,167,169,169,169,170,173,178,185,187,190,189,190,191,191,191,191,192,192,192,192,192,194,193,196,196,196,197,197,197,197,197,197,197,197,197,197,197,197,197],"pooled_before":1821,"share":{"dignity":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.027,0.027,0.0263,0.0244,0.0233,0.0233,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0339,0.0167,0.0161,0.0164,0.0159,0.0156,0.0154,0.0149,0.0152,0.0154,0.0303,0.0303,0.0303,0.029,0.029,0.0435,0.029,0.029,0.0435,0.0435,0.058,0.087,0.0758,0.0758,0.0735,0.0725,0.0845,0.125,0.1447,0.1299,0.2073,0.2222,0.2195,0.2048,0.2118,0.1882,0.186,0.2022,0.2088,0.1957,0.2188,0.2,0.2105,0.2358,0.2362,0.2231,0.2231,0.2239,0.2313,0.2302,0.2374,0.2535,0.2727,0.2708,0.2993,0.3243,0.3419,0.3377,0.3419,0.3681,0.3827,0.3804,0.3976,0.4121,0.4311,0.4311,0.4311,0.426,0.4379,0.4379,0.4353,0.4509,0.4944,0.5514,0.5722,0.6053,0.6296,0.6526,0.6649,0.6702,0.6806,0.6859,0.6771,0.6927,0.6927,0.6979,0.7083,0.7113,0.715,0.7194,0.7092,0.7194,0.7208,0.7107,0.7157,0.7157,0.7157,0.7157,0.7208,0.7157,0.7157,0.7157,0.7005,0.6954,0.6954],"equal":[0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.1729,0.2857,0.3636,0.3182,0.28,0.28,0.3077,0.2963,0.3704,0.3571,0.3871,0.375,0.375,0.375,0.3125,0.25,0.25,0.25,0.2727,0.2857,0.2778,0.3056,0.3056,0.3333,0.3514,0.3514,0.3514,0.3947,0.4146,0.4186,0.3953,0.3953,0.4091,0.4419,0.4545,0.4318,0.4348,0.413,0.4222,0.4222,0.4444,0.3913,0.413,0.4043,0.413,0.413,0.4468,0.3958,0.4167,0.4694,0.4583,0.5,0.55,0.525,0.55,0.5366,0.5116,0.5238,0.5455,0.5778,0.5778,0.5435,0.5682,0.5909,0.6136,0.6136,0.5909,0.6136,0.5909,0.6,0.6,0.587,0.587,0.5652,0.5652,0.5778,0.5778,0.5778,0.5778,0.5778,0.5778,0.5957,0.5625,0.5745,0.6042,0.6,0.5686,0.5577,0.5385,0.5094,0.5094,0.5094,0.5283,0.5283,0.5185,0.5185,0.5098,0.549,0.5455,0.5593,0.55,0.5645,0.6066,0.619,0.6406,0.6462,0.6269,0.6364,0.6308,0.6364,0.5909,0.6212,0.6087,0.5797,0.5797,0.5942,0.6087,0.6232,0.6232,0.6377,0.6232,0.6212,0.6212,0.6176,0.5797,0.5775,0.6528,0.6711,0.6753,0.7073,0.7284,0.7195,0.6988,0.7294,0.7176,0.7209,0.7303,0.7143,0.6957,0.6979,0.7364,0.7368,0.7561,0.7323,0.7615,0.7615,0.7313,0.7313,0.7338,0.7194,0.7183,0.7203,0.7292,0.7347,0.7432,0.7484,0.7403,0.7484,0.7607,0.784,0.7669,0.7711,0.7758,0.7844,0.7784,0.7844,0.7929,0.8107,0.8107,0.8176,0.8092,0.8258,0.8541,0.8663,0.8684,0.8836,0.9053,0.9058,0.9162,0.9215,0.9267,0.9219,0.9323,0.9427,0.9479,0.9583,0.9536,0.9585,0.949,0.9388,0.9439,0.9391,0.9289,0.9289,0.934,0.934,0.934,0.9391,0.934,0.934,0.934,0.9239,0.9188,0.9086],"life":[0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.1278,0.0476,0.0455,0.0455,0.04,0.04,0.0385,0.037,0.037,0.0357,0.0323,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0303,0.0286,0.0278,0.0278,0.0278,0.0278,0.027,0.027,0.027,0.0789,0.0732,0.0698,0.0698,0.0698,0.0682,0.0698,0.0909,0.0909,0.087,0.087,0.0889,0.0889,0.1111,0.1087,0.1087,0.1277,0.1304,0.1304,0.1277,0.125,0.125,0.1224,0.125,0.1458,0.175,0.15,0.175,0.1707,0.1628,0.1667,0.1591,0.1556,0.1778,0.1739,0.1818,0.1818,0.1818,0.1818,0.1591,0.1591,0.1591,0.1556,0.1556,0.1522,0.1522,0.1087,0.1087,0.1111,0.1333,0.1333,0.1333,0.1333,0.1333,0.1277,0.125,0.1277,0.1458,0.14,0.1569,0.1538,0.1346,0.1132,0.1132,0.1321,0.1321,0.1321,0.1296,0.1296,0.1373,0.1569,0.1636,0.1525,0.1667,0.1774,0.1803,0.1746,0.2188,0.2154,0.209,0.2121,0.2154,0.2121,0.2121,0.2121,0.2029,0.1884,0.1884,0.1594,0.1739,0.1594,0.1594,0.1739,0.1739,0.1818,0.1818,0.1765,0.1739,0.169,0.2361,0.25,0.1948,0.2195,0.2469,0.2561,0.253,0.2588,0.2588,0.2674,0.2697,0.2637,0.2391,0.2396,0.2545,0.2456,0.2602,0.2677,0.2846,0.2923,0.2985,0.3134,0.3165,0.3022,0.2958,0.2937,0.2986,0.3129,0.3041,0.3161,0.3247,0.3226,0.3436,0.358,0.3804,0.3855,0.4,0.4072,0.4132,0.4192,0.426,0.4438,0.4438,0.4471,0.4624,0.4944,0.5405,0.5775,0.6,0.6349,0.6632,0.6649,0.6754,0.6859,0.6963,0.6875,0.6979,0.7031,0.7188,0.7292,0.7216,0.7306,0.7194,0.7092,0.7194,0.7259,0.7259,0.7259,0.7259,0.7259,0.7259,0.731,0.7259,0.731,0.736,0.731,0.7259,0.7157],"slave":[0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0677,0.0952,0.0909,0.0909,0.12,0.12,0.1154,0.1111,0.1852,0.1786,0.1613,0.1562,0.1562,0.1562,0.0938,0.0625,0.0625,0.0625,0.0606,0.0571,0.0556,0.0833,0.0833,0.0833,0.1622,0.1892,0.1892,0.2105,0.2439,0.2558,0.2326,0.2326,0.2045,0.2558,0.2727,0.2727,0.2609,0.2826,0.2667,0.2444,0.2667,0.2174,0.2174,0.2128,0.2174,0.2174,0.234,0.2083,0.1875,0.2245,0.2292,0.25,0.275,0.275,0.3,0.3171,0.3023,0.3095,0.2955,0.3111,0.3111,0.2826,0.2955,0.3182,0.3409,0.3409,0.3182,0.3409,0.3409,0.3333,0.3333,0.3261,0.3261,0.3043,0.3043,0.3111,0.3111,0.3111,0.3111,0.3111,0.3111,0.2979,0.2917,0.2979,0.3333,0.32,0.2941,0.2692,0.2692,0.2453,0.2453,0.2453,0.2453,0.2453,0.2407,0.2407,0.2549,0.2549,0.2545,0.2373,0.2333,0.2419,0.2459,0.2381,0.25,0.2615,0.2388,0.2424,0.2462,0.2576,0.2576,0.2576,0.2609,0.2464,0.2319,0.2319,0.2464,0.2464,0.2319,0.2174,0.2029,0.2121,0.2121,0.2059,0.2029,0.2113,0.2083,0.1842,0.1688,0.1951,0.1975,0.1951,0.1928,0.1882,0.1882,0.186,0.1798,0.1758,0.163,0.1562,0.1364,0.1228,0.1463,0.1654,0.1846,0.1923,0.1716,0.1642,0.1655,0.1511,0.1479,0.1469,0.1528,0.1361,0.1419,0.1355,0.1364,0.1355,0.135,0.1481,0.1472,0.1566,0.1576,0.1617,0.1617,0.1677,0.1834,0.1953,0.1953,0.1941,0.1908,0.2135,0.2378,0.262,0.2737,0.2751,0.2842,0.2775,0.2827,0.2984,0.3089,0.3021,0.3125,0.3281,0.3385,0.349,0.3454,0.342,0.3316,0.3316,0.3367,0.335,0.3401,0.3401,0.3452,0.335,0.335,0.335,0.3299,0.3198,0.3249,0.3198,0.3147,0.3198],"torture":[0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0.015,0,0.0455,0.0455,0.08,0.08,0.1154,0.1111,0.1852,0.1786,0.1613,0.1562,0.1562,0.1562,0.0938,0.0625,0.0312,0.0312,0.0606,0.0571,0.0556,0.0556,0.0556,0.0833,0.1081,0.1351,0.1351,0.1579,0.122,0.1163,0.1163,0.093,0.0909,0.1163,0.1136,0.1136,0.1304,0.1304,0.1333,0.1333,0.1333,0.1087,0.1087,0.1064,0.1087,0.1087,0.1064,0.1042,0.1042,0.1224,0.1458,0.1458,0.175,0.15,0.15,0.1463,0.1395,0.1429,0.1591,0.1778,0.2,0.1739,0.1818,0.2045,0.2273,0.2273,0.25,0.25,0.25,0.2444,0.2444,0.2391,0.2391,0.2609,0.2609,0.2667,0.2667,0.2667,0.2667,0.2667,0.2667,0.2553,0.25,0.2553,0.25,0.24,0.2353,0.2308,0.2115,0.2075,0.2075,0.1887,0.1887,0.1887,0.1852,0.1852,0.1961,0.1961,0.1818,0.1864,0.1833,0.2258,0.2295,0.2381,0.2656,0.2769,0.2537,0.2576,0.2615,0.2576,0.2576,0.2576,0.2609,0.2609,0.2464,0.2319,0.2319,0.2174,0.2174,0.2029,0.2029,0.2121,0.2121,0.2059,0.1884,0.1972,0.2361,0.2368,0.2078,0.2317,0.2593,0.2561,0.2651,0.2706,0.2471,0.2442,0.2584,0.2418,0.2283,0.2188,0.2182,0.2193,0.2358,0.2283,0.2462,0.2615,0.2612,0.2761,0.2806,0.2806,0.2817,0.2867,0.2917,0.3129,0.3108,0.3226,0.3182,0.329,0.3497,0.3827,0.3926,0.3916,0.3879,0.3892,0.3952,0.3952,0.4083,0.432,0.432,0.4294,0.4509,0.4831,0.5514,0.5882,0.6053,0.6402,0.6684,0.6649,0.6806,0.6911,0.7016,0.6979,0.7031,0.7135,0.7188,0.7292,0.7216,0.7254,0.7194,0.7092,0.7194,0.7259,0.731,0.731,0.736,0.736,0.736,0.7411,0.7411,0.7462,0.7513,0.7411,0.736,0.7259],"express":[0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1805,0.1429,0.2273,0.1818,0.2,0.2,0.2308,0.2222,0.2963,0.2857,0.3226,0.3125,0.3125,0.3125,0.25,0.1875,0.2188,0.2188,0.2424,0.2571,0.25,0.2778,0.2778,0.2778,0.2432,0.2703,0.2703,0.3158,0.3415,0.3488,0.3256,0.3256,0.2955,0.3488,0.3636,0.3409,0.3478,0.3478,0.3556,0.3333,0.3333,0.2826,0.2826,0.2766,0.2826,0.2391,0.2766,0.2708,0.25,0.2857,0.2708,0.3125,0.375,0.375,0.4,0.4146,0.3953,0.4048,0.4091,0.4222,0.4222,0.413,0.4318,0.4318,0.4545,0.4545,0.4318,0.4545,0.4318,0.4667,0.4667,0.4565,0.4565,0.4348,0.4565,0.4667,0.4667,0.4667,0.4667,0.4667,0.4667,0.4681,0.4375,0.4468,0.4792,0.48,0.4706,0.4423,0.4423,0.4151,0.4151,0.4151,0.434,0.434,0.4259,0.4259,0.4118,0.451,0.4545,0.4915,0.4667,0.4839,0.5246,0.5238,0.5469,0.5538,0.5373,0.5455,0.5385,0.5455,0.5,0.5303,0.5217,0.5072,0.5362,0.5507,0.5507,0.5507,0.5507,0.5362,0.5362,0.5455,0.5455,0.5588,0.5362,0.5352,0.5972,0.6447,0.6364,0.6707,0.6914,0.6829,0.6627,0.6941,0.6941,0.6977,0.6966,0.6813,0.6413,0.6458,0.6364,0.614,0.6423,0.6457,0.6769,0.6769,0.6493,0.6493,0.6619,0.6403,0.6338,0.6294,0.6389,0.6463,0.6554,0.6516,0.6364,0.6387,0.6626,0.6852,0.6687,0.6807,0.6848,0.6886,0.6886,0.6946,0.7041,0.7219,0.7219,0.7294,0.7283,0.7416,0.7892,0.8075,0.8158,0.836,0.8579,0.8586,0.8691,0.8796,0.8848,0.8802,0.8958,0.901,0.9115,0.9219,0.9124,0.9223,0.9133,0.9031,0.9082,0.9036,0.8934,0.8934,0.8934,0.8934,0.8934,0.8985,0.8934,0.8934,0.8934,0.8832,0.8782,0.868],"freerel":[0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.2256,0.1905,0.1818,0.1818,0.16,0.16,0.1538,0.1481,0.1481,0.1429,0.129,0.1562,0.1562,0.1562,0.1562,0.1562,0.1562,0.1562,0.1818,0.1714,0.1667,0.1944,0.1944,0.2222,0.2162,0.2162,0.2162,0.2368,0.2439,0.2558,0.2326,0.2326,0.2273,0.2791,0.2727,0.2727,0.2609,0.2609,0.2667,0.2444,0.2444,0.2391,0.2609,0.234,0.2174,0.2174,0.2128,0.2083,0.2292,0.2449,0.2708,0.25,0.275,0.275,0.3,0.2927,0.2791,0.2857,0.2727,0.3111,0.3556,0.3261,0.3409,0.3636,0.3636,0.3636,0.3636,0.3636,0.3636,0.4,0.4,0.413,0.413,0.413,0.413,0.4222,0.4444,0.4667,0.4667,0.4667,0.4667,0.4894,0.4583,0.4681,0.5,0.5,0.4706,0.4423,0.4423,0.4151,0.4151,0.3962,0.4151,0.4151,0.4074,0.4259,0.4314,0.4902,0.4909,0.5254,0.5167,0.5323,0.5738,0.6032,0.625,0.6615,0.6418,0.6515,0.6308,0.6212,0.5758,0.6061,0.5942,0.5652,0.5797,0.5942,0.6087,0.6232,0.6232,0.6232,0.6232,0.6212,0.6212,0.6176,0.5942,0.6056,0.6667,0.7105,0.7143,0.7317,0.7654,0.7439,0.7108,0.7294,0.7176,0.7209,0.7191,0.7033,0.663,0.6875,0.6818,0.6754,0.6911,0.6929,0.7231,0.7308,0.694,0.694,0.6978,0.6763,0.669,0.6713,0.6875,0.6939,0.7027,0.7097,0.6883,0.6903,0.7117,0.7407,0.7178,0.7229,0.7212,0.7305,0.7305,0.7365,0.7456,0.7633,0.7633,0.7706,0.763,0.764,0.8,0.8128,0.8211,0.8413,0.8579,0.8586,0.8691,0.8796,0.8848,0.875,0.8802,0.8906,0.8906,0.901,0.8918,0.9016,0.8929,0.8827,0.8878,0.8832,0.8782,0.8832,0.8782,0.8731,0.8731,0.8782,0.8731,0.8731,0.8782,0.8629,0.8579,0.8528],"assem":[0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.1316,0.0476,0.0455,0.0455,0.08,0.08,0.0769,0.0741,0.0741,0.0714,0.0645,0.0938,0.0938,0.0938,0.0938,0.0625,0.0625,0.0625,0.0909,0.0857,0.0833,0.1389,0.1389,0.1667,0.1351,0.1622,0.1622,0.1842,0.2927,0.3023,0.2791,0.2558,0.2273,0.2558,0.2727,0.2727,0.2826,0.2826,0.2667,0.2444,0.2667,0.2391,0.2391,0.2128,0.2391,0.2174,0.2766,0.2292,0.25,0.2857,0.3125,0.3333,0.4,0.375,0.425,0.439,0.4186,0.4286,0.4318,0.4667,0.4889,0.4565,0.4773,0.5,0.5227,0.5227,0.5455,0.5682,0.5682,0.6,0.6,0.6087,0.6087,0.587,0.587,0.6,0.6,0.5778,0.5778,0.5778,0.5778,0.5745,0.5417,0.5532,0.5833,0.58,0.5882,0.5769,0.5769,0.5472,0.5472,0.5472,0.566,0.566,0.5556,0.5556,0.549,0.5882,0.5636,0.5932,0.5667,0.5968,0.6393,0.6349,0.6562,0.6615,0.6418,0.6515,0.6462,0.6364,0.5909,0.6061,0.5942,0.5797,0.5942,0.6087,0.6087,0.6087,0.6087,0.5942,0.5942,0.5909,0.5909,0.6029,0.5797,0.5915,0.6528,0.6842,0.6753,0.7073,0.7284,0.7195,0.6988,0.7059,0.6941,0.6977,0.7079,0.6923,0.6522,0.6458,0.6182,0.5965,0.6098,0.5984,0.6462,0.6462,0.6269,0.6269,0.6403,0.6259,0.6338,0.6294,0.6319,0.6463,0.6486,0.6581,0.6623,0.6645,0.6994,0.7222,0.7055,0.7169,0.7152,0.7126,0.7066,0.7186,0.7278,0.7456,0.7456,0.7471,0.7399,0.7416,0.7784,0.7968,0.8053,0.8254,0.8474,0.8534,0.8586,0.8691,0.8743,0.875,0.8854,0.8958,0.901,0.9167,0.9072,0.9171,0.9082,0.898,0.9031,0.8985,0.8883,0.8883,0.8934,0.8934,0.8934,0.8985,0.8883,0.8883,0.8883,0.8782,0.8731,0.8629],"assoc":[0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0.0075,0,0,0,0,0,0,0,0,0,0,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0303,0.0286,0.0278,0.0278,0.0278,0.0556,0.0541,0.0541,0.0541,0.0526,0.122,0.1395,0.1163,0.1163,0.0909,0.1163,0.1136,0.1136,0.1087,0.1304,0.1556,0.1556,0.1778,0.1522,0.1739,0.1489,0.1739,0.1522,0.2128,0.1875,0.1875,0.1837,0.2083,0.2083,0.275,0.275,0.325,0.3171,0.3023,0.3095,0.3409,0.3778,0.4,0.3696,0.3864,0.4091,0.4318,0.4318,0.4318,0.4545,0.4545,0.4889,0.4889,0.5,0.5,0.5,0.5,0.5111,0.5111,0.5111,0.5111,0.5111,0.5111,0.5106,0.4792,0.4894,0.5208,0.48,0.4706,0.4615,0.4615,0.434,0.434,0.4528,0.4717,0.4717,0.4815,0.4815,0.4902,0.5098,0.4909,0.5085,0.5,0.5,0.541,0.5397,0.5625,0.5692,0.5522,0.5606,0.5538,0.5606,0.5152,0.5455,0.5362,0.5217,0.5362,0.5507,0.5652,0.5652,0.5507,0.5362,0.5362,0.5455,0.5455,0.5588,0.5217,0.5352,0.5833,0.6316,0.6234,0.6585,0.679,0.6829,0.6627,0.6824,0.6706,0.6744,0.6854,0.6593,0.6196,0.625,0.6182,0.6053,0.626,0.6142,0.6538,0.6615,0.6418,0.6418,0.6475,0.6259,0.6268,0.6154,0.625,0.6395,0.6486,0.6387,0.6364,0.6323,0.6687,0.6852,0.6687,0.6807,0.6788,0.6826,0.6826,0.6886,0.6982,0.716,0.716,0.7235,0.7225,0.736,0.7784,0.7968,0.8053,0.8201,0.8421,0.8429,0.8586,0.8691,0.8743,0.875,0.8802,0.8906,0.8958,0.9062,0.8969,0.9067,0.898,0.8878,0.898,0.8934,0.8832,0.8832,0.8883,0.8883,0.8934,0.8985,0.8934,0.8934,0.8934,0.8832,0.8782,0.8629],"press":[0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.3684,0.381,0.4091,0.3182,0.4,0.4,0.4231,0.4074,0.4444,0.4286,0.4516,0.4375,0.4375,0.4375,0.4062,0.3438,0.3438,0.3438,0.3636,0.3714,0.3611,0.3611,0.3611,0.4167,0.4054,0.4324,0.4324,0.4737,0.4878,0.4884,0.4651,0.4186,0.3864,0.3721,0.3864,0.3636,0.3478,0.3696,0.3778,0.3778,0.4,0.3696,0.3913,0.3617,0.3696,0.3478,0.4043,0.3542,0.375,0.3878,0.4167,0.4375,0.5,0.475,0.475,0.4878,0.4651,0.4762,0.5,0.5333,0.5556,0.5435,0.5682,0.5909,0.6136,0.6136,0.5909,0.6136,0.6136,0.6444,0.6444,0.6087,0.6087,0.587,0.587,0.6,0.6,0.6,0.6,0.6,0.6,0.5957,0.5625,0.5745,0.5833,0.56,0.549,0.5192,0.5385,0.5094,0.5094,0.4906,0.5094,0.5094,0.5185,0.5185,0.5098,0.5294,0.5273,0.5424,0.5,0.5,0.5246,0.5397,0.5312,0.5385,0.5224,0.5303,0.5231,0.5152,0.4848,0.4848,0.4783,0.4493,0.4493,0.4348,0.4348,0.4348,0.4203,0.4493,0.4493,0.4545,0.4545,0.4559,0.4203,0.4085,0.4583,0.4868,0.4935,0.5,0.5062,0.4878,0.4699,0.4588,0.4588,0.4651,0.4719,0.4725,0.4457,0.4375,0.4091,0.3947,0.3984,0.3937,0.4077,0.3923,0.3731,0.3731,0.3741,0.3597,0.3521,0.3427,0.3472,0.3673,0.3784,0.3935,0.3896,0.3871,0.3865,0.3951,0.362,0.3795,0.3758,0.3772,0.3772,0.3832,0.3905,0.4201,0.4201,0.4176,0.422,0.4326,0.4811,0.4866,0.4947,0.5079,0.5316,0.5445,0.555,0.5654,0.5654,0.5729,0.5781,0.5885,0.5885,0.6094,0.6031,0.6114,0.6173,0.6071,0.6276,0.6345,0.6244,0.6294,0.6294,0.6193,0.6193,0.6244,0.6142,0.6142,0.6193,0.6091,0.6041,0.5939],"privacy":[0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2895,0.2857,0.3636,0.3182,0.28,0.28,0.3077,0.2963,0.3704,0.3571,0.3871,0.375,0.375,0.375,0.3125,0.25,0.2812,0.2812,0.303,0.3143,0.3056,0.3056,0.3056,0.3611,0.3784,0.4054,0.4054,0.4211,0.439,0.4419,0.4186,0.3953,0.3864,0.3953,0.4091,0.3864,0.3913,0.3913,0.3778,0.3556,0.3778,0.3478,0.3696,0.3191,0.3261,0.3043,0.3617,0.3333,0.3125,0.3673,0.375,0.3958,0.475,0.45,0.475,0.4634,0.4419,0.4524,0.4773,0.4889,0.4889,0.4783,0.5,0.5227,0.5455,0.5455,0.5455,0.5682,0.5455,0.5556,0.5556,0.5435,0.5435,0.5217,0.5217,0.5333,0.5333,0.5333,0.5333,0.5333,0.5333,0.5319,0.5,0.5106,0.5208,0.5,0.4902,0.4808,0.4808,0.4528,0.4528,0.4717,0.4906,0.4906,0.4815,0.4815,0.4706,0.5098,0.4909,0.5085,0.5,0.5,0.541,0.5556,0.5781,0.5692,0.5522,0.5606,0.5538,0.5455,0.5,0.5303,0.5217,0.4928,0.4928,0.5072,0.5217,0.5072,0.5217,0.5217,0.5507,0.5455,0.5455,0.5588,0.5217,0.5211,0.5417,0.5658,0.5455,0.5732,0.6173,0.6098,0.5904,0.5882,0.6,0.593,0.5843,0.5604,0.5435,0.5417,0.5545,0.5351,0.5366,0.5354,0.5462,0.5462,0.5299,0.5299,0.5324,0.518,0.5282,0.5385,0.5417,0.5714,0.5811,0.5806,0.5714,0.5742,0.6074,0.6173,0.6135,0.6145,0.6242,0.6287,0.6228,0.6287,0.6391,0.6568,0.6509,0.6529,0.6532,0.6629,0.6919,0.7112,0.7263,0.746,0.7632,0.7644,0.7853,0.7958,0.801,0.8021,0.8177,0.8281,0.8281,0.8333,0.8247,0.8394,0.8367,0.8265,0.8316,0.8223,0.8122,0.8173,0.8173,0.8173,0.8173,0.8223,0.8173,0.8223,0.8223,0.8173,0.8122,0.802],"opinion":[0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0752,0.0952,0.1364,0.1364,0.12,0.12,0.1538,0.1481,0.1852,0.1786,0.1935,0.1875,0.1562,0.125,0.0938,0.0625,0.0625,0.0625,0.0606,0.0571,0.0556,0.0833,0.0833,0.1389,0.1351,0.1622,0.1622,0.1842,0.2195,0.2093,0.186,0.1395,0.1364,0.1628,0.1591,0.1591,0.1739,0.1522,0.1556,0.1333,0.1333,0.1304,0.1304,0.1489,0.1522,0.1522,0.1702,0.1458,0.1458,0.1429,0.1458,0.1667,0.125,0.1,0.125,0.122,0.1163,0.119,0.1364,0.1333,0.1556,0.1304,0.1364,0.1364,0.1364,0.1364,0.1136,0.1136,0.1136,0.1333,0.1333,0.1304,0.1304,0.1304,0.1304,0.1333,0.1556,0.1556,0.1556,0.1556,0.1556,0.1489,0.125,0.1277,0.1667,0.18,0.1961,0.1731,0.1731,0.1509,0.1509,0.1509,0.1509,0.1509,0.1667,0.1667,0.1569,0.1765,0.1818,0.2034,0.2167,0.2419,0.2787,0.2698,0.2812,0.3077,0.2985,0.303,0.3231,0.3182,0.2879,0.3182,0.3188,0.3043,0.3333,0.3333,0.3478,0.3478,0.3478,0.3478,0.3333,0.3182,0.3182,0.3382,0.3333,0.3239,0.4028,0.4342,0.4156,0.4512,0.4568,0.4512,0.4458,0.4588,0.4235,0.4186,0.4494,0.4396,0.4022,0.3958,0.4091,0.4123,0.4472,0.4488,0.4692,0.4615,0.4552,0.4627,0.4748,0.4604,0.4577,0.4545,0.4583,0.4694,0.4865,0.4968,0.487,0.4968,0.5215,0.5556,0.5337,0.5422,0.5576,0.5629,0.5569,0.5689,0.5799,0.5917,0.5858,0.5941,0.6069,0.6292,0.6757,0.7005,0.7,0.7302,0.7526,0.7487,0.7644,0.7696,0.7801,0.7708,0.7917,0.8021,0.8021,0.8073,0.8041,0.8083,0.801,0.7908,0.7959,0.7868,0.7817,0.7868,0.7919,0.7919,0.7919,0.7919,0.7919,0.797,0.797,0.7868,0.7817,0.7665],"freemove":[0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.1015,0.0476,0.0455,0.0455,0.12,0.12,0.1538,0.1481,0.1852,0.1786,0.1935,0.1875,0.1875,0.2188,0.1562,0.125,0.1562,0.1562,0.1818,0.2,0.1944,0.1944,0.1944,0.2222,0.1892,0.2162,0.2162,0.2368,0.2439,0.2558,0.2326,0.2093,0.2045,0.2326,0.25,0.2273,0.2391,0.2391,0.2667,0.2444,0.2444,0.2174,0.2174,0.2128,0.2174,0.1957,0.1915,0.1667,0.1667,0.2041,0.2292,0.2708,0.325,0.3,0.325,0.3171,0.3023,0.3095,0.2955,0.3111,0.3333,0.3261,0.3409,0.3409,0.3636,0.3636,0.3409,0.3409,0.3409,0.3556,0.3556,0.3478,0.3478,0.3261,0.3261,0.3333,0.3333,0.3333,0.3333,0.3333,0.3333,0.3404,0.3333,0.3404,0.375,0.36,0.3529,0.3462,0.3462,0.3208,0.3208,0.3019,0.3019,0.3019,0.2963,0.2963,0.3137,0.3333,0.3273,0.322,0.35,0.3871,0.3934,0.3968,0.4219,0.4154,0.403,0.4091,0.4462,0.4242,0.3939,0.4242,0.4058,0.3623,0.3913,0.3768,0.3768,0.3768,0.3913,0.3768,0.3768,0.3636,0.3636,0.3529,0.3478,0.3239,0.3056,0.3026,0.2857,0.3415,0.3704,0.378,0.3614,0.3882,0.3882,0.3837,0.3933,0.3956,0.3696,0.3854,0.3636,0.3509,0.3902,0.3858,0.4231,0.4308,0.4104,0.4179,0.4317,0.4173,0.4225,0.4196,0.4306,0.4558,0.4865,0.4968,0.4805,0.4839,0.5092,0.5247,0.5153,0.5301,0.5333,0.5389,0.5389,0.5449,0.5503,0.568,0.5621,0.5588,0.5723,0.6124,0.6811,0.7112,0.7316,0.7513,0.7789,0.7853,0.801,0.8115,0.8168,0.8125,0.8229,0.8333,0.8438,0.8542,0.8454,0.8549,0.8418,0.8316,0.8367,0.8376,0.8274,0.8274,0.8325,0.8325,0.8376,0.8426,0.8325,0.8376,0.8376,0.8274,0.8223,0.8122],"habcorp":[0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3947,0.3333,0.4091,0.3636,0.36,0.36,0.3462,0.3333,0.4074,0.3929,0.4194,0.4375,0.4375,0.4375,0.375,0.3125,0.3125,0.3125,0.3333,0.3429,0.3333,0.3611,0.3611,0.3889,0.3784,0.4054,0.4054,0.4474,0.4878,0.4884,0.4651,0.4186,0.3864,0.3721,0.3864,0.3636,0.3696,0.3696,0.3778,0.3556,0.3778,0.3478,0.3696,0.3617,0.3696,0.3478,0.4043,0.375,0.3542,0.3878,0.4167,0.4375,0.525,0.5,0.525,0.5366,0.5116,0.5238,0.5227,0.5556,0.5778,0.5435,0.5682,0.5682,0.5682,0.5682,0.5455,0.5682,0.5682,0.5778,0.5778,0.5652,0.5652,0.5435,0.5435,0.5556,0.5333,0.5333,0.5333,0.5333,0.5333,0.5319,0.5,0.5106,0.5417,0.54,0.5294,0.5385,0.5385,0.5094,0.5094,0.5094,0.5283,0.5283,0.5,0.5,0.5098,0.549,0.5273,0.4915,0.4833,0.4839,0.5246,0.5238,0.5312,0.5077,0.5075,0.5152,0.4923,0.5,0.4697,0.4697,0.4493,0.4493,0.4783,0.4783,0.4928,0.4783,0.4783,0.4783,0.5072,0.5152,0.5152,0.5147,0.4928,0.493,0.5556,0.5658,0.5455,0.6098,0.6173,0.622,0.6024,0.6118,0.6,0.593,0.5843,0.5824,0.5761,0.5625,0.5909,0.5965,0.626,0.5906,0.6231,0.6308,0.6045,0.597,0.5971,0.5755,0.5845,0.5664,0.5556,0.551,0.5541,0.5548,0.5584,0.5548,0.589,0.5926,0.5644,0.5723,0.5818,0.5808,0.5808,0.5868,0.5917,0.5976,0.5976,0.6176,0.6243,0.6292,0.6595,0.6738,0.6842,0.7143,0.7421,0.7435,0.7382,0.7382,0.7382,0.7344,0.75,0.75,0.7604,0.7604,0.7577,0.7668,0.7653,0.7602,0.7653,0.7665,0.7614,0.7614,0.7614,0.7614,0.7665,0.7716,0.7716,0.7766,0.7766,0.7665,0.7614,0.7563],"presinoc":[0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0338,0.0952,0.0455,0.0455,0.04,0.04,0.0385,0.037,0.037,0.0357,0.0323,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.027,0.027,0.0263,0.0244,0.0233,0.0233,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0204,0.0417,0.0417,0.05,0.05,0.05,0.0488,0.0465,0.0476,0.0227,0.0222,0.0222,0.0217,0.0227,0.0227,0.0455,0.0455,0.0455,0.0455,0.0455,0.0444,0.0444,0.0435,0.0435,0.0435,0.0435,0.0444,0.0444,0.0444,0.0444,0.0444,0.0444,0.0426,0.0417,0.0426,0.0417,0.04,0.0392,0.0385,0.0385,0.0377,0.0377,0.0377,0.0377,0.0377,0.037,0.037,0.0392,0.0392,0.0364,0.0339,0.0333,0.0323,0.0328,0.0317,0.0312,0.0308,0.0299,0.0303,0.0308,0.0303,0.0303,0.0303,0.029,0.029,0.029,0.0145,0.0145,0.0145,0.0145,0.0145,0.029,0.0303,0.0303,0.0294,0.0435,0.0563,0.0833,0.1053,0.0909,0.122,0.1358,0.1341,0.1084,0.1294,0.1176,0.1279,0.1236,0.1319,0.1196,0.125,0.2091,0.2018,0.2195,0.2126,0.2615,0.2615,0.2537,0.2612,0.2734,0.2734,0.2817,0.2867,0.2708,0.2857,0.2838,0.2839,0.2857,0.2968,0.3313,0.3642,0.3681,0.3735,0.3879,0.3952,0.4012,0.4072,0.4083,0.426,0.432,0.4412,0.4509,0.4831,0.5405,0.5775,0.6,0.619,0.6526,0.6545,0.6702,0.6806,0.6859,0.6771,0.6823,0.6927,0.6979,0.7083,0.7062,0.715,0.7143,0.7041,0.7245,0.7208,0.7107,0.7107,0.7157,0.7157,0.7157,0.7208,0.7157,0.7208,0.7208,0.7107,0.7056,0.7005]},"raw":{"dignity":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.027,0.027,0.0263,0.0244,0.0233,0.0233,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0339,0.0167,0.0161,0.0164,0.0159,0.0156,0.0154,0.0149,0.0152,0.0154,0.0303,0.0303,0.0303,0.029,0.029,0.0435,0.029,0.029,0.0435,0.0435,0.058,0.087,0.0758,0.0758,0.0735,0.0725,0.0845,0.125,0.1447,0.1299,0.2073,0.2222,0.2195,0.2048,0.2118,0.1882,0.186,0.2022,0.2088,0.1957,0.2188,0.2,0.2105,0.2358,0.2362,0.2231,0.2231,0.2239,0.2313,0.2302,0.2374,0.2535,0.2727,0.2708,0.2993,0.3243,0.3419,0.3377,0.3419,0.3681,0.3827,0.3804,0.3976,0.4121,0.4311,0.4311,0.4311,0.426,0.4379,0.4379,0.4353,0.4509,0.4944,0.5514,0.5722,0.6053,0.6296,0.6526,0.6649,0.6702,0.6806,0.6859,0.6771,0.6927,0.6927,0.6979,0.7083,0.7113,0.715,0.7194,0.7092,0.7194,0.7208,0.7107,0.7157,0.7157,0.7157,0.7157,0.7208,0.7157,0.7157,0.7157,0.7005,0.6954,0.6954],"equal":[0,0,0.3333,0.3333,0.3333,0.3333,0.25,0.3333,0.3333,0.25,0,0,0,0,0,0.1667,0.3333,0.1429,0.1429,0.1111,0.1,0.1,0.1,0.1,0.0909,0.0769,0.0769,0.1538,0.1538,0.3125,0.2941,0.2632,0.2857,0.3636,0.3182,0.28,0.28,0.3077,0.2963,0.3704,0.3571,0.3871,0.375,0.375,0.375,0.3125,0.25,0.25,0.25,0.2727,0.2857,0.2778,0.3056,0.3056,0.3333,0.3514,0.3514,0.3514,0.3947,0.4146,0.4186,0.3953,0.3953,0.4091,0.4419,0.4545,0.4318,0.4348,0.413,0.4222,0.4222,0.4444,0.3913,0.413,0.4043,0.413,0.413,0.4468,0.3958,0.4167,0.4694,0.4583,0.5,0.55,0.525,0.55,0.5366,0.5116,0.5238,0.5455,0.5778,0.5778,0.5435,0.5682,0.5909,0.6136,0.6136,0.5909,0.6136,0.5909,0.6,0.6,0.587,0.587,0.5652,0.5652,0.5778,0.5778,0.5778,0.5778,0.5778,0.5778,0.5957,0.5625,0.5745,0.6042,0.6,0.5686,0.5577,0.5385,0.5094,0.5094,0.5094,0.5283,0.5283,0.5185,0.5185,0.5098,0.549,0.5455,0.5593,0.55,0.5645,0.6066,0.619,0.6406,0.6462,0.6269,0.6364,0.6308,0.6364,0.5909,0.6212,0.6087,0.5797,0.5797,0.5942,0.6087,0.6232,0.6232,0.6377,0.6232,0.6212,0.6212,0.6176,0.5797,0.5775,0.6528,0.6711,0.6753,0.7073,0.7284,0.7195,0.6988,0.7294,0.7176,0.7209,0.7303,0.7143,0.6957,0.6979,0.7364,0.7368,0.7561,0.7323,0.7615,0.7615,0.7313,0.7313,0.7338,0.7194,0.7183,0.7203,0.7292,0.7347,0.7432,0.7484,0.7403,0.7484,0.7607,0.784,0.7669,0.7711,0.7758,0.7844,0.7784,0.7844,0.7929,0.8107,0.8107,0.8176,0.8092,0.8258,0.8541,0.8663,0.8684,0.8836,0.9053,0.9058,0.9162,0.9215,0.9267,0.9219,0.9323,0.9427,0.9479,0.9583,0.9536,0.9585,0.949,0.9388,0.9439,0.9391,0.9289,0.9289,0.934,0.934,0.934,0.9391,0.934,0.934,0.934,0.9239,0.9188,0.9086],"life":[0,0,0.3333,0.3333,0.3333,0.3333,0.25,0.3333,0.3333,0.25,0.25,0.2,0.1667,0.1667,0.1667,0.1667,0.1667,0.1429,0.1429,0.1111,0.1,0.1,0.1,0.1,0.0909,0.0769,0.0769,0.1538,0.1538,0.125,0.0588,0.0526,0.0476,0.0455,0.0455,0.04,0.04,0.0385,0.037,0.037,0.0357,0.0323,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0303,0.0286,0.0278,0.0278,0.0278,0.0278,0.027,0.027,0.027,0.0789,0.0732,0.0698,0.0698,0.0698,0.0682,0.0698,0.0909,0.0909,0.087,0.087,0.0889,0.0889,0.1111,0.1087,0.1087,0.1277,0.1304,0.1304,0.1277,0.125,0.125,0.1224,0.125,0.1458,0.175,0.15,0.175,0.1707,0.1628,0.1667,0.1591,0.1556,0.1778,0.1739,0.1818,0.1818,0.1818,0.1818,0.1591,0.1591,0.1591,0.1556,0.1556,0.1522,0.1522,0.1087,0.1087,0.1111,0.1333,0.1333,0.1333,0.1333,0.1333,0.1277,0.125,0.1277,0.1458,0.14,0.1569,0.1538,0.1346,0.1132,0.1132,0.1321,0.1321,0.1321,0.1296,0.1296,0.1373,0.1569,0.1636,0.1525,0.1667,0.1774,0.1803,0.1746,0.2188,0.2154,0.209,0.2121,0.2154,0.2121,0.2121,0.2121,0.2029,0.1884,0.1884,0.1594,0.1739,0.1594,0.1594,0.1739,0.1739,0.1818,0.1818,0.1765,0.1739,0.169,0.2361,0.25,0.1948,0.2195,0.2469,0.2561,0.253,0.2588,0.2588,0.2674,0.2697,0.2637,0.2391,0.2396,0.2545,0.2456,0.2602,0.2677,0.2846,0.2923,0.2985,0.3134,0.3165,0.3022,0.2958,0.2937,0.2986,0.3129,0.3041,0.3161,0.3247,0.3226,0.3436,0.358,0.3804,0.3855,0.4,0.4072,0.4132,0.4192,0.426,0.4438,0.4438,0.4471,0.4624,0.4944,0.5405,0.5775,0.6,0.6349,0.6632,0.6649,0.6754,0.6859,0.6963,0.6875,0.6979,0.7031,0.7188,0.7292,0.7216,0.7306,0.7194,0.7092,0.7194,0.7259,0.7259,0.7259,0.7259,0.7259,0.7259,0.731,0.7259,0.731,0.736,0.731,0.7259,0.7157],"slave":[0,0,0,0,0.3333,0.3333,0.25,0.3333,0.3333,0.25,0,0,0,0,0,0,0.1667,0,0.1429,0.1111,0.1,0.1,0,0,0,0,0,0,0,0.0625,0.1176,0.1053,0.0952,0.0909,0.0909,0.12,0.12,0.1154,0.1111,0.1852,0.1786,0.1613,0.1562,0.1562,0.1562,0.0938,0.0625,0.0625,0.0625,0.0606,0.0571,0.0556,0.0833,0.0833,0.0833,0.1622,0.1892,0.1892,0.2105,0.2439,0.2558,0.2326,0.2326,0.2045,0.2558,0.2727,0.2727,0.2609,0.2826,0.2667,0.2444,0.2667,0.2174,0.2174,0.2128,0.2174,0.2174,0.234,0.2083,0.1875,0.2245,0.2292,0.25,0.275,0.275,0.3,0.3171,0.3023,0.3095,0.2955,0.3111,0.3111,0.2826,0.2955,0.3182,0.3409,0.3409,0.3182,0.3409,0.3409,0.3333,0.3333,0.3261,0.3261,0.3043,0.3043,0.3111,0.3111,0.3111,0.3111,0.3111,0.3111,0.2979,0.2917,0.2979,0.3333,0.32,0.2941,0.2692,0.2692,0.2453,0.2453,0.2453,0.2453,0.2453,0.2407,0.2407,0.2549,0.2549,0.2545,0.2373,0.2333,0.2419,0.2459,0.2381,0.25,0.2615,0.2388,0.2424,0.2462,0.2576,0.2576,0.2576,0.2609,0.2464,0.2319,0.2319,0.2464,0.2464,0.2319,0.2174,0.2029,0.2121,0.2121,0.2059,0.2029,0.2113,0.2083,0.1842,0.1688,0.1951,0.1975,0.1951,0.1928,0.1882,0.1882,0.186,0.1798,0.1758,0.163,0.1562,0.1364,0.1228,0.1463,0.1654,0.1846,0.1923,0.1716,0.1642,0.1655,0.1511,0.1479,0.1469,0.1528,0.1361,0.1419,0.1355,0.1364,0.1355,0.135,0.1481,0.1472,0.1566,0.1576,0.1617,0.1617,0.1677,0.1834,0.1953,0.1953,0.1941,0.1908,0.2135,0.2378,0.262,0.2737,0.2751,0.2842,0.2775,0.2827,0.2984,0.3089,0.3021,0.3125,0.3281,0.3385,0.349,0.3454,0.342,0.3316,0.3316,0.3367,0.335,0.3401,0.3401,0.3452,0.335,0.335,0.335,0.3299,0.3198,0.3249,0.3198,0.3147,0.3198],"torture":[0,0,0,0,0,0,0.25,0.3333,0.3333,0.25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0455,0.0455,0.08,0.08,0.1154,0.1111,0.1852,0.1786,0.1613,0.1562,0.1562,0.1562,0.0938,0.0625,0.0312,0.0312,0.0606,0.0571,0.0556,0.0556,0.0556,0.0833,0.1081,0.1351,0.1351,0.1579,0.122,0.1163,0.1163,0.093,0.0909,0.1163,0.1136,0.1136,0.1304,0.1304,0.1333,0.1333,0.1333,0.1087,0.1087,0.1064,0.1087,0.1087,0.1064,0.1042,0.1042,0.1224,0.1458,0.1458,0.175,0.15,0.15,0.1463,0.1395,0.1429,0.1591,0.1778,0.2,0.1739,0.1818,0.2045,0.2273,0.2273,0.25,0.25,0.25,0.2444,0.2444,0.2391,0.2391,0.2609,0.2609,0.2667,0.2667,0.2667,0.2667,0.2667,0.2667,0.2553,0.25,0.2553,0.25,0.24,0.2353,0.2308,0.2115,0.2075,0.2075,0.1887,0.1887,0.1887,0.1852,0.1852,0.1961,0.1961,0.1818,0.1864,0.1833,0.2258,0.2295,0.2381,0.2656,0.2769,0.2537,0.2576,0.2615,0.2576,0.2576,0.2576,0.2609,0.2609,0.2464,0.2319,0.2319,0.2174,0.2174,0.2029,0.2029,0.2121,0.2121,0.2059,0.1884,0.1972,0.2361,0.2368,0.2078,0.2317,0.2593,0.2561,0.2651,0.2706,0.2471,0.2442,0.2584,0.2418,0.2283,0.2188,0.2182,0.2193,0.2358,0.2283,0.2462,0.2615,0.2612,0.2761,0.2806,0.2806,0.2817,0.2867,0.2917,0.3129,0.3108,0.3226,0.3182,0.329,0.3497,0.3827,0.3926,0.3916,0.3879,0.3892,0.3952,0.3952,0.4083,0.432,0.432,0.4294,0.4509,0.4831,0.5514,0.5882,0.6053,0.6402,0.6684,0.6649,0.6806,0.6911,0.7016,0.6979,0.7031,0.7135,0.7188,0.7292,0.7216,0.7254,0.7194,0.7092,0.7194,0.7259,0.731,0.731,0.736,0.736,0.736,0.7411,0.7411,0.7462,0.7513,0.7411,0.736,0.7259],"express":[0,0,0.6667,0.6667,0.6667,0.6667,0.5,0.6667,0.6667,0.5,0.25,0.2,0.1667,0.1667,0.1667,0.1667,0.1667,0.1429,0.1429,0.1111,0.1,0.1,0.1,0.1,0.0909,0.1538,0.1538,0.1538,0.1538,0.125,0.1176,0.1053,0.1429,0.2273,0.1818,0.2,0.2,0.2308,0.2222,0.2963,0.2857,0.3226,0.3125,0.3125,0.3125,0.25,0.1875,0.2188,0.2188,0.2424,0.2571,0.25,0.2778,0.2778,0.2778,0.2432,0.2703,0.2703,0.3158,0.3415,0.3488,0.3256,0.3256,0.2955,0.3488,0.3636,0.3409,0.3478,0.3478,0.3556,0.3333,0.3333,0.2826,0.2826,0.2766,0.2826,0.2391,0.2766,0.2708,0.25,0.2857,0.2708,0.3125,0.375,0.375,0.4,0.4146,0.3953,0.4048,0.4091,0.4222,0.4222,0.413,0.4318,0.4318,0.4545,0.4545,0.4318,0.4545,0.4318,0.4667,0.4667,0.4565,0.4565,0.4348,0.4565,0.4667,0.4667,0.4667,0.4667,0.4667,0.4667,0.4681,0.4375,0.4468,0.4792,0.48,0.4706,0.4423,0.4423,0.4151,0.4151,0.4151,0.434,0.434,0.4259,0.4259,0.4118,0.451,0.4545,0.4915,0.4667,0.4839,0.5246,0.5238,0.5469,0.5538,0.5373,0.5455,0.5385,0.5455,0.5,0.5303,0.5217,0.5072,0.5362,0.5507,0.5507,0.5507,0.5507,0.5362,0.5362,0.5455,0.5455,0.5588,0.5362,0.5352,0.5972,0.6447,0.6364,0.6707,0.6914,0.6829,0.6627,0.6941,0.6941,0.6977,0.6966,0.6813,0.6413,0.6458,0.6364,0.614,0.6423,0.6457,0.6769,0.6769,0.6493,0.6493,0.6619,0.6403,0.6338,0.6294,0.6389,0.6463,0.6554,0.6516,0.6364,0.6387,0.6626,0.6852,0.6687,0.6807,0.6848,0.6886,0.6886,0.6946,0.7041,0.7219,0.7219,0.7294,0.7283,0.7416,0.7892,0.8075,0.8158,0.836,0.8579,0.8586,0.8691,0.8796,0.8848,0.8802,0.8958,0.901,0.9115,0.9219,0.9124,0.9223,0.9133,0.9031,0.9082,0.9036,0.8934,0.8934,0.8934,0.8934,0.8934,0.8985,0.8934,0.8934,0.8934,0.8832,0.8782,0.868],"freerel":[0,0,0.6667,0.6667,0.6667,0.6667,0.5,0.6667,0.6667,0.5,0.25,0.2,0.1667,0.1667,0.1667,0.1667,0.3333,0.1429,0.1429,0.1111,0.1,0.1,0.1,0.1,0.0909,0.2308,0.2308,0.2308,0.2308,0.25,0.2353,0.2105,0.1905,0.1818,0.1818,0.16,0.16,0.1538,0.1481,0.1481,0.1429,0.129,0.1562,0.1562,0.1562,0.1562,0.1562,0.1562,0.1562,0.1818,0.1714,0.1667,0.1944,0.1944,0.2222,0.2162,0.2162,0.2162,0.2368,0.2439,0.2558,0.2326,0.2326,0.2273,0.2791,0.2727,0.2727,0.2609,0.2609,0.2667,0.2444,0.2444,0.2391,0.2609,0.234,0.2174,0.2174,0.2128,0.2083,0.2292,0.2449,0.2708,0.25,0.275,0.275,0.3,0.2927,0.2791,0.2857,0.2727,0.3111,0.3556,0.3261,0.3409,0.3636,0.3636,0.3636,0.3636,0.3636,0.3636,0.4,0.4,0.413,0.413,0.413,0.413,0.4222,0.4444,0.4667,0.4667,0.4667,0.4667,0.4894,0.4583,0.4681,0.5,0.5,0.4706,0.4423,0.4423,0.4151,0.4151,0.3962,0.4151,0.4151,0.4074,0.4259,0.4314,0.4902,0.4909,0.5254,0.5167,0.5323,0.5738,0.6032,0.625,0.6615,0.6418,0.6515,0.6308,0.6212,0.5758,0.6061,0.5942,0.5652,0.5797,0.5942,0.6087,0.6232,0.6232,0.6232,0.6232,0.6212,0.6212,0.6176,0.5942,0.6056,0.6667,0.7105,0.7143,0.7317,0.7654,0.7439,0.7108,0.7294,0.7176,0.7209,0.7191,0.7033,0.663,0.6875,0.6818,0.6754,0.6911,0.6929,0.7231,0.7308,0.694,0.694,0.6978,0.6763,0.669,0.6713,0.6875,0.6939,0.7027,0.7097,0.6883,0.6903,0.7117,0.7407,0.7178,0.7229,0.7212,0.7305,0.7305,0.7365,0.7456,0.7633,0.7633,0.7706,0.763,0.764,0.8,0.8128,0.8211,0.8413,0.8579,0.8586,0.8691,0.8796,0.8848,0.875,0.8802,0.8906,0.8906,0.901,0.8918,0.9016,0.8929,0.8827,0.8878,0.8832,0.8782,0.8832,0.8782,0.8731,0.8731,0.8782,0.8731,0.8731,0.8782,0.8629,0.8579,0.8528],"assem":[0,0,0.6667,0.6667,0.6667,0.6667,0.25,0.3333,0.3333,0.25,0.25,0.2,0.1667,0.1667,0.1667,0.1667,0.1667,0.1429,0.1429,0.1111,0.1,0.1,0.1,0.1,0.0909,0.0769,0.0769,0.0769,0.0769,0.0625,0.0588,0.0526,0.0476,0.0455,0.0455,0.08,0.08,0.0769,0.0741,0.0741,0.0714,0.0645,0.0938,0.0938,0.0938,0.0938,0.0625,0.0625,0.0625,0.0909,0.0857,0.0833,0.1389,0.1389,0.1667,0.1351,0.1622,0.1622,0.1842,0.2927,0.3023,0.2791,0.2558,0.2273,0.2558,0.2727,0.2727,0.2826,0.2826,0.2667,0.2444,0.2667,0.2391,0.2391,0.2128,0.2391,0.2174,0.2766,0.2292,0.25,0.2857,0.3125,0.3333,0.4,0.375,0.425,0.439,0.4186,0.4286,0.4318,0.4667,0.4889,0.4565,0.4773,0.5,0.5227,0.5227,0.5455,0.5682,0.5682,0.6,0.6,0.6087,0.6087,0.587,0.587,0.6,0.6,0.5778,0.5778,0.5778,0.5778,0.5745,0.5417,0.5532,0.5833,0.58,0.5882,0.5769,0.5769,0.5472,0.5472,0.5472,0.566,0.566,0.5556,0.5556,0.549,0.5882,0.5636,0.5932,0.5667,0.5968,0.6393,0.6349,0.6562,0.6615,0.6418,0.6515,0.6462,0.6364,0.5909,0.6061,0.5942,0.5797,0.5942,0.6087,0.6087,0.6087,0.6087,0.5942,0.5942,0.5909,0.5909,0.6029,0.5797,0.5915,0.6528,0.6842,0.6753,0.7073,0.7284,0.7195,0.6988,0.7059,0.6941,0.6977,0.7079,0.6923,0.6522,0.6458,0.6182,0.5965,0.6098,0.5984,0.6462,0.6462,0.6269,0.6269,0.6403,0.6259,0.6338,0.6294,0.6319,0.6463,0.6486,0.6581,0.6623,0.6645,0.6994,0.7222,0.7055,0.7169,0.7152,0.7126,0.7066,0.7186,0.7278,0.7456,0.7456,0.7471,0.7399,0.7416,0.7784,0.7968,0.8053,0.8254,0.8474,0.8534,0.8586,0.8691,0.8743,0.875,0.8854,0.8958,0.901,0.9167,0.9072,0.9171,0.9082,0.898,0.9031,0.8985,0.8883,0.8883,0.8934,0.8934,0.8934,0.8985,0.8883,0.8883,0.8883,0.8782,0.8731,0.8629],"assoc":[0,0,0,0,0.3333,0.3333,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0312,0.0303,0.0286,0.0278,0.0278,0.0278,0.0556,0.0541,0.0541,0.0541,0.0526,0.122,0.1395,0.1163,0.1163,0.0909,0.1163,0.1136,0.1136,0.1087,0.1304,0.1556,0.1556,0.1778,0.1522,0.1739,0.1489,0.1739,0.1522,0.2128,0.1875,0.1875,0.1837,0.2083,0.2083,0.275,0.275,0.325,0.3171,0.3023,0.3095,0.3409,0.3778,0.4,0.3696,0.3864,0.4091,0.4318,0.4318,0.4318,0.4545,0.4545,0.4889,0.4889,0.5,0.5,0.5,0.5,0.5111,0.5111,0.5111,0.5111,0.5111,0.5111,0.5106,0.4792,0.4894,0.5208,0.48,0.4706,0.4615,0.4615,0.434,0.434,0.4528,0.4717,0.4717,0.4815,0.4815,0.4902,0.5098,0.4909,0.5085,0.5,0.5,0.541,0.5397,0.5625,0.5692,0.5522,0.5606,0.5538,0.5606,0.5152,0.5455,0.5362,0.5217,0.5362,0.5507,0.5652,0.5652,0.5507,0.5362,0.5362,0.5455,0.5455,0.5588,0.5217,0.5352,0.5833,0.6316,0.6234,0.6585,0.679,0.6829,0.6627,0.6824,0.6706,0.6744,0.6854,0.6593,0.6196,0.625,0.6182,0.6053,0.626,0.6142,0.6538,0.6615,0.6418,0.6418,0.6475,0.6259,0.6268,0.6154,0.625,0.6395,0.6486,0.6387,0.6364,0.6323,0.6687,0.6852,0.6687,0.6807,0.6788,0.6826,0.6826,0.6886,0.6982,0.716,0.716,0.7235,0.7225,0.736,0.7784,0.7968,0.8053,0.8201,0.8421,0.8429,0.8586,0.8691,0.8743,0.875,0.8802,0.8906,0.8958,0.9062,0.8969,0.9067,0.898,0.8878,0.898,0.8934,0.8832,0.8832,0.8883,0.8883,0.8934,0.8985,0.8934,0.8934,0.8934,0.8832,0.8782,0.8629],"press":[0,0,0.6667,0.6667,0.6667,0.6667,0.5,0.6667,0.6667,0.5,0.25,0.2,0.1667,0.1667,0.1667,0.3333,0.3333,0.2857,0.2857,0.3333,0.3,0.3,0.3,0.3,0.2727,0.3846,0.3846,0.4615,0.4615,0.4375,0.4118,0.3684,0.381,0.4091,0.3182,0.4,0.4,0.4231,0.4074,0.4444,0.4286,0.4516,0.4375,0.4375,0.4375,0.4062,0.3438,0.3438,0.3438,0.3636,0.3714,0.3611,0.3611,0.3611,0.4167,0.4054,0.4324,0.4324,0.4737,0.4878,0.4884,0.4651,0.4186,0.3864,0.3721,0.3864,0.3636,0.3478,0.3696,0.3778,0.3778,0.4,0.3696,0.3913,0.3617,0.3696,0.3478,0.4043,0.3542,0.375,0.3878,0.4167,0.4375,0.5,0.475,0.475,0.4878,0.4651,0.4762,0.5,0.5333,0.5556,0.5435,0.5682,0.5909,0.6136,0.6136,0.5909,0.6136,0.6136,0.6444,0.6444,0.6087,0.6087,0.587,0.587,0.6,0.6,0.6,0.6,0.6,0.6,0.5957,0.5625,0.5745,0.5833,0.56,0.549,0.5192,0.5385,0.5094,0.5094,0.4906,0.5094,0.5094,0.5185,0.5185,0.5098,0.5294,0.5273,0.5424,0.5,0.5,0.5246,0.5397,0.5312,0.5385,0.5224,0.5303,0.5231,0.5152,0.4848,0.4848,0.4783,0.4493,0.4493,0.4348,0.4348,0.4348,0.4203,0.4493,0.4493,0.4545,0.4545,0.4559,0.4203,0.4085,0.4583,0.4868,0.4935,0.5,0.5062,0.4878,0.4699,0.4588,0.4588,0.4651,0.4719,0.4725,0.4457,0.4375,0.4091,0.3947,0.3984,0.3937,0.4077,0.3923,0.3731,0.3731,0.3741,0.3597,0.3521,0.3427,0.3472,0.3673,0.3784,0.3935,0.3896,0.3871,0.3865,0.3951,0.362,0.3795,0.3758,0.3772,0.3772,0.3832,0.3905,0.4201,0.4201,0.4176,0.422,0.4326,0.4811,0.4866,0.4947,0.5079,0.5316,0.5445,0.555,0.5654,0.5654,0.5729,0.5781,0.5885,0.5885,0.6094,0.6031,0.6114,0.6173,0.6071,0.6276,0.6345,0.6244,0.6294,0.6294,0.6193,0.6193,0.6244,0.6142,0.6142,0.6193,0.6091,0.6041,0.5939],"privacy":[0,0,0.3333,0.3333,0.3333,0.3333,0.5,0.6667,0.6667,0.5,0.5,0.4,0.3333,0.3333,0.3333,0.3333,0.3333,0.2857,0.2857,0.2222,0.2,0.2,0.2,0.2,0.1818,0.2308,0.2308,0.3077,0.3077,0.3125,0.2941,0.2632,0.2857,0.3636,0.3182,0.28,0.28,0.3077,0.2963,0.3704,0.3571,0.3871,0.375,0.375,0.375,0.3125,0.25,0.2812,0.2812,0.303,0.3143,0.3056,0.3056,0.3056,0.3611,0.3784,0.4054,0.4054,0.4211,0.439,0.4419,0.4186,0.3953,0.3864,0.3953,0.4091,0.3864,0.3913,0.3913,0.3778,0.3556,0.3778,0.3478,0.3696,0.3191,0.3261,0.3043,0.3617,0.3333,0.3125,0.3673,0.375,0.3958,0.475,0.45,0.475,0.4634,0.4419,0.4524,0.4773,0.4889,0.4889,0.4783,0.5,0.5227,0.5455,0.5455,0.5455,0.5682,0.5455,0.5556,0.5556,0.5435,0.5435,0.5217,0.5217,0.5333,0.5333,0.5333,0.5333,0.5333,0.5333,0.5319,0.5,0.5106,0.5208,0.5,0.4902,0.4808,0.4808,0.4528,0.4528,0.4717,0.4906,0.4906,0.4815,0.4815,0.4706,0.5098,0.4909,0.5085,0.5,0.5,0.541,0.5556,0.5781,0.5692,0.5522,0.5606,0.5538,0.5455,0.5,0.5303,0.5217,0.4928,0.4928,0.5072,0.5217,0.5072,0.5217,0.5217,0.5507,0.5455,0.5455,0.5588,0.5217,0.5211,0.5417,0.5658,0.5455,0.5732,0.6173,0.6098,0.5904,0.5882,0.6,0.593,0.5843,0.5604,0.5435,0.5417,0.5545,0.5351,0.5366,0.5354,0.5462,0.5462,0.5299,0.5299,0.5324,0.518,0.5282,0.5385,0.5417,0.5714,0.5811,0.5806,0.5714,0.5742,0.6074,0.6173,0.6135,0.6145,0.6242,0.6287,0.6228,0.6287,0.6391,0.6568,0.6509,0.6529,0.6532,0.6629,0.6919,0.7112,0.7263,0.746,0.7632,0.7644,0.7853,0.7958,0.801,0.8021,0.8177,0.8281,0.8281,0.8333,0.8247,0.8394,0.8367,0.8265,0.8316,0.8223,0.8122,0.8173,0.8173,0.8173,0.8173,0.8223,0.8173,0.8223,0.8223,0.8173,0.8122,0.802],"opinion":[0,0,0.3333,0.3333,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.1111,0.1,0.1,0.1,0.1,0.0909,0.0769,0.0769,0.0769,0.0769,0.125,0.1176,0.1053,0.0952,0.1364,0.1364,0.12,0.12,0.1538,0.1481,0.1852,0.1786,0.1935,0.1875,0.1562,0.125,0.0938,0.0625,0.0625,0.0625,0.0606,0.0571,0.0556,0.0833,0.0833,0.1389,0.1351,0.1622,0.1622,0.1842,0.2195,0.2093,0.186,0.1395,0.1364,0.1628,0.1591,0.1591,0.1739,0.1522,0.1556,0.1333,0.1333,0.1304,0.1304,0.1489,0.1522,0.1522,0.1702,0.1458,0.1458,0.1429,0.1458,0.1667,0.125,0.1,0.125,0.122,0.1163,0.119,0.1364,0.1333,0.1556,0.1304,0.1364,0.1364,0.1364,0.1364,0.1136,0.1136,0.1136,0.1333,0.1333,0.1304,0.1304,0.1304,0.1304,0.1333,0.1556,0.1556,0.1556,0.1556,0.1556,0.1489,0.125,0.1277,0.1667,0.18,0.1961,0.1731,0.1731,0.1509,0.1509,0.1509,0.1509,0.1509,0.1667,0.1667,0.1569,0.1765,0.1818,0.2034,0.2167,0.2419,0.2787,0.2698,0.2812,0.3077,0.2985,0.303,0.3231,0.3182,0.2879,0.3182,0.3188,0.3043,0.3333,0.3333,0.3478,0.3478,0.3478,0.3478,0.3333,0.3182,0.3182,0.3382,0.3333,0.3239,0.4028,0.4342,0.4156,0.4512,0.4568,0.4512,0.4458,0.4588,0.4235,0.4186,0.4494,0.4396,0.4022,0.3958,0.4091,0.4123,0.4472,0.4488,0.4692,0.4615,0.4552,0.4627,0.4748,0.4604,0.4577,0.4545,0.4583,0.4694,0.4865,0.4968,0.487,0.4968,0.5215,0.5556,0.5337,0.5422,0.5576,0.5629,0.5569,0.5689,0.5799,0.5917,0.5858,0.5941,0.6069,0.6292,0.6757,0.7005,0.7,0.7302,0.7526,0.7487,0.7644,0.7696,0.7801,0.7708,0.7917,0.8021,0.8021,0.8073,0.8041,0.8083,0.801,0.7908,0.7959,0.7868,0.7817,0.7868,0.7919,0.7919,0.7919,0.7919,0.7919,0.797,0.797,0.7868,0.7817,0.7665],"freemove":[0,0,0.3333,0.3333,0,0,0,0,0,0,0,0.2,0.1667,0.1667,0.1667,0.1667,0.1667,0.1429,0.1429,0.1111,0.1,0.1,0.1,0.1,0.0909,0.0769,0.0769,0.1538,0.1538,0.125,0.0588,0.0526,0.0476,0.0455,0.0455,0.12,0.12,0.1538,0.1481,0.1852,0.1786,0.1935,0.1875,0.1875,0.2188,0.1562,0.125,0.1562,0.1562,0.1818,0.2,0.1944,0.1944,0.1944,0.2222,0.1892,0.2162,0.2162,0.2368,0.2439,0.2558,0.2326,0.2093,0.2045,0.2326,0.25,0.2273,0.2391,0.2391,0.2667,0.2444,0.2444,0.2174,0.2174,0.2128,0.2174,0.1957,0.1915,0.1667,0.1667,0.2041,0.2292,0.2708,0.325,0.3,0.325,0.3171,0.3023,0.3095,0.2955,0.3111,0.3333,0.3261,0.3409,0.3409,0.3636,0.3636,0.3409,0.3409,0.3409,0.3556,0.3556,0.3478,0.3478,0.3261,0.3261,0.3333,0.3333,0.3333,0.3333,0.3333,0.3333,0.3404,0.3333,0.3404,0.375,0.36,0.3529,0.3462,0.3462,0.3208,0.3208,0.3019,0.3019,0.3019,0.2963,0.2963,0.3137,0.3333,0.3273,0.322,0.35,0.3871,0.3934,0.3968,0.4219,0.4154,0.403,0.4091,0.4462,0.4242,0.3939,0.4242,0.4058,0.3623,0.3913,0.3768,0.3768,0.3768,0.3913,0.3768,0.3768,0.3636,0.3636,0.3529,0.3478,0.3239,0.3056,0.3026,0.2857,0.3415,0.3704,0.378,0.3614,0.3882,0.3882,0.3837,0.3933,0.3956,0.3696,0.3854,0.3636,0.3509,0.3902,0.3858,0.4231,0.4308,0.4104,0.4179,0.4317,0.4173,0.4225,0.4196,0.4306,0.4558,0.4865,0.4968,0.4805,0.4839,0.5092,0.5247,0.5153,0.5301,0.5333,0.5389,0.5389,0.5449,0.5503,0.568,0.5621,0.5588,0.5723,0.6124,0.6811,0.7112,0.7316,0.7513,0.7789,0.7853,0.801,0.8115,0.8168,0.8125,0.8229,0.8333,0.8438,0.8542,0.8454,0.8549,0.8418,0.8316,0.8367,0.8376,0.8274,0.8274,0.8325,0.8325,0.8376,0.8426,0.8325,0.8376,0.8376,0.8274,0.8223,0.8122],"habcorp":[1,1,0.6667,0.6667,0.6667,0.6667,0.5,0.6667,0.6667,0.5,0.5,0.6,0.5,0.5,0.5,0.5,0.5,0.4286,0.4286,0.3333,0.3,0.3,0.3,0.3,0.2727,0.3077,0.3077,0.3846,0.3846,0.375,0.3529,0.3158,0.3333,0.4091,0.3636,0.36,0.36,0.3462,0.3333,0.4074,0.3929,0.4194,0.4375,0.4375,0.4375,0.375,0.3125,0.3125,0.3125,0.3333,0.3429,0.3333,0.3611,0.3611,0.3889,0.3784,0.4054,0.4054,0.4474,0.4878,0.4884,0.4651,0.4186,0.3864,0.3721,0.3864,0.3636,0.3696,0.3696,0.3778,0.3556,0.3778,0.3478,0.3696,0.3617,0.3696,0.3478,0.4043,0.375,0.3542,0.3878,0.4167,0.4375,0.525,0.5,0.525,0.5366,0.5116,0.5238,0.5227,0.5556,0.5778,0.5435,0.5682,0.5682,0.5682,0.5682,0.5455,0.5682,0.5682,0.5778,0.5778,0.5652,0.5652,0.5435,0.5435,0.5556,0.5333,0.5333,0.5333,0.5333,0.5333,0.5319,0.5,0.5106,0.5417,0.54,0.5294,0.5385,0.5385,0.5094,0.5094,0.5094,0.5283,0.5283,0.5,0.5,0.5098,0.549,0.5273,0.4915,0.4833,0.4839,0.5246,0.5238,0.5312,0.5077,0.5075,0.5152,0.4923,0.5,0.4697,0.4697,0.4493,0.4493,0.4783,0.4783,0.4928,0.4783,0.4783,0.4783,0.5072,0.5152,0.5152,0.5147,0.4928,0.493,0.5556,0.5658,0.5455,0.6098,0.6173,0.622,0.6024,0.6118,0.6,0.593,0.5843,0.5824,0.5761,0.5625,0.5909,0.5965,0.626,0.5906,0.6231,0.6308,0.6045,0.597,0.5971,0.5755,0.5845,0.5664,0.5556,0.551,0.5541,0.5548,0.5584,0.5548,0.589,0.5926,0.5644,0.5723,0.5818,0.5808,0.5808,0.5868,0.5917,0.5976,0.5976,0.6176,0.6243,0.6292,0.6595,0.6738,0.6842,0.7143,0.7421,0.7435,0.7382,0.7382,0.7382,0.7344,0.75,0.75,0.7604,0.7604,0.7577,0.7668,0.7653,0.7602,0.7653,0.7665,0.7614,0.7614,0.7614,0.7614,0.7665,0.7716,0.7716,0.7766,0.7766,0.7665,0.7614,0.7563],"presinoc":[0,0,0.3333,0.3333,0.3333,0.3333,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0625,0.0588,0.0526,0.0952,0.0455,0.0455,0.04,0.04,0.0385,0.037,0.037,0.0357,0.0323,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.027,0.027,0.0263,0.0244,0.0233,0.0233,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0204,0.0417,0.0417,0.05,0.05,0.05,0.0488,0.0465,0.0476,0.0227,0.0222,0.0222,0.0217,0.0227,0.0227,0.0455,0.0455,0.0455,0.0455,0.0455,0.0444,0.0444,0.0435,0.0435,0.0435,0.0435,0.0444,0.0444,0.0444,0.0444,0.0444,0.0444,0.0426,0.0417,0.0426,0.0417,0.04,0.0392,0.0385,0.0385,0.0377,0.0377,0.0377,0.0377,0.0377,0.037,0.037,0.0392,0.0392,0.0364,0.0339,0.0333,0.0323,0.0328,0.0317,0.0312,0.0308,0.0299,0.0303,0.0308,0.0303,0.0303,0.0303,0.029,0.029,0.029,0.0145,0.0145,0.0145,0.0145,0.0145,0.029,0.0303,0.0303,0.0294,0.0435,0.0563,0.0833,0.1053,0.0909,0.122,0.1358,0.1341,0.1084,0.1294,0.1176,0.1279,0.1236,0.1319,0.1196,0.125,0.2091,0.2018,0.2195,0.2126,0.2615,0.2615,0.2537,0.2612,0.2734,0.2734,0.2817,0.2867,0.2708,0.2857,0.2838,0.2839,0.2857,0.2968,0.3313,0.3642,0.3681,0.3735,0.3879,0.3952,0.4012,0.4072,0.4083,0.426,0.432,0.4412,0.4509,0.4831,0.5405,0.5775,0.6,0.619,0.6526,0.6545,0.6702,0.6806,0.6859,0.6771,0.6823,0.6927,0.6979,0.7083,0.7062,0.715,0.7143,0.7041,0.7245,0.7208,0.7107,0.7107,0.7157,0.7157,0.7157,0.7208,0.7157,0.7208,0.7208,0.7107,0.7056,0.7005]}}</script>
+<script type="application/json" id="summary">{}</script>
+<script type="application/json" id="fulldata">{}</script>
+<script id="simsrc">
+// The Floor Game, version 10 (DRAFT code, 30 Nov 2026; design v10/00-design.md, commit 130346f; amendments A1, A2). Version 9 plus, all behind CFG switches
+// that are off by default, so that with every v10 switch off the game reproduces version 9 draw for draw (test 10-tests.js, T1):
+//   flowModel 'A' (amendment A2): measured leaving by tenure, measured arrivals without a cap, returns by K1; 'v9' keeps version 9's flows (sensitivity C)
+//   blocLeave, newMix, newBlocShare, arrElast: the flow 2 x 2 and sweeps (design 4); k1 (m), floor (f), k3 (L), exitVoice (K4 s): the corrections (design 5)
+//   suspend 'design' | 'vote' | 'never': the suspended arms (design 3); reopenTerms: the 1989 scenario (amendment A1, H-C); c: cooperators needed for a capture (design 6)
+// New randomness uses its own generators (r6 flows and returns; r7 suspension and the floor's routine yes votes), so switching a v10 feature on never shifts version 9's streams.
+// Version 9 header follows. The Floor Game, version 9 (DRAFT, 28 Nov 2026 night, pending design review; v9/00-design-and-targets.md): version 8 plus CFG.v9 = measured population, emergencies, capture kinds, defenders judged on prevention.
+// Version 8 header follows. version 8: version 7 plus defenders who learn (CFG.defenders='learning'; design ../v8/01-design.md).
+// Version 7 header follows. Steps 1 and 2: the strategic bloc (CFG.bloc='strategic') in step 2; power and rights rules, text against practice per right, judges independent or captured,
+// repression and text drops by a random bloc, borrowing on a fixed schedule from the constitutions data. Built on version 6 (../sim6.js).
+// MEASURED = read from Agora's records or the constitutions data. RULE = what Agora's ruleset or the design says. ASSUMED = a guess (values fixed in 01-design.md, section 8).
+const START=1993.5, END=2026.88;                       // MEASURED
+const ERAS=[[1993.5,628],[1994.6,958],[1996.13,319],[2001.5,135],[2006.65,178],[2007.48,657],[2009.06,432],[2011.37,212],[2014.04,74],[2016.58,134],[2018.08,136],[2019.68,162]]; // MEASURED: proposals per year
+const CASES={1993:248,1994:248,1995:248,1996:248,1997:248,1998:33,1999:79,2000:66,2001:79,2002:85,2003:57,2004:48,2005:52,2006:19,2007:259,2008:461,2009:429,2010:193,2011:187,2012:145,2013:110,2014:45,2015:12,2016:18,2017:139,2018:38,2019:96,2020:105,2021:46,2022:63,2023:48,2024:72,2025:72,2026:72}; // MEASURED: disputes called per year (1993-97 from case numbers; 2024-26 assumed at the 2019-23 average)
+const AI_SHARE=[[1,0.29],[2,0.29],[3,0.39],[4,0.03]];  // MEASURED (31 proposals)
+const ADOPT=0.62, JUDGED_PER_WEEK=0.5;                 // MEASURED: 58% adopted in the sample; half of 2,996 cases judged within 7 days
+const PLAYERS=12, TURNOUT=0.6;                         // ASSUMED 12 registered; MEASURED 6 to 9 voters
+const RULES=[
+ {id:'power',rule:'Bigger majorities for higher rules',ref:'Rules 1688, 2140; adoption index',what:'Higher rules need 2 to 1, 3 to 1 or 4 to 1.'},
+ {id:'nomic',rule:'Agora Is A Nomic',ref:'Rule 1698',what:'A change that would freeze the rules is cancelled.'},
+ {id:'cfj',rule:'Calls for Judgement',ref:'Rules 991, 591, 217',what:'Anyone can ask a judge to settle a dispute.'},
+ {id:'quorum',rule:'Quorum',ref:'Rule 879',what:'A decision needs two-thirds of the previous turnout.'},
+ {id:'fora',rule:'Public fora',ref:'Rule 478',what:'Actions count only if made in public.'},
+ {id:'elect',rule:'Regular elections',ref:'Rules 2154, 2651',what:'Every six months the players vote on who holds office, and a dominant bloc can lose.'}];
+const IDS=RULES.map(r=>r.id);
+const HORIZON=2056.88;                                 // ASSUMED: the forecast runs 30 years past the record
+const WEEKS_NOW=Math.round((END-START)*52), WEEKS=Math.round((HORIZON-START)*52), CAP=0.6, CAP_OUT=0.45, DEAD=200, MINP=3, STEP=4;
+const LEG_IN=0.4, LEG_OUT=0.6;   // ASSUMED: paralysis when under 40% of sitting weeks pass anything. Election interval (RULE 2651: 180-day terms), entrenchment rate and the death clock are in DEFAULTS below
+// ASSUMED, and it decides whether elections can undo a capture: how the others respond when a bloc gains control. -1 they give up (turnout follows trust), 0 they carry on, +1 they mobilise (turnout rises to 90%)
+const DEFAULTS={mobil:0,exit:1,players:12,electEvery:26,entrench:0.01,repair:1,dieYears:3};
+const CFG=Object.assign({},DEFAULTS);
+function binom(k,p,r){let c=0;for(let j=0;j<k;j++)if(r()<p)c++;return c}
+// Random generator (from draft 4, Red Team H3; Daniel 2 Dec): xoshiro128** (Blackman and Vigna), period 2^128 - 1. Its 128-bit state is filled from
+// the 32-bit seed by four outputs of a splitmix32-style hash (murmur3 finaliser), so streams start far apart and do not overlap in practice.
+// Version 9 and drafts 1 to 4 used mulberry32, whose single cycle of 2^32 states made streams of different games overlap at a lag.
+const rotl=(x,k)=>(x<<k)|(x>>>(32-k));
+let GEN='xoshiro';   // 'mulberry32' restores the generator of version 9 and drafts 1 to 4 (T1 compares with version 9 draw for draw)
+function setGenerator(g){ if(!['xoshiro','mulberry32'].includes(g))throw new Error('generator '+g); GEN=g; }
+function rng(seed){ if(GEN==='mulberry32'){ let a=seed>>>0; return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; }
+ let h=seed>>>0; const sm=()=>{ h=(h+0x9E3779B9)|0; let z=h; z=Math.imul(z^(z>>>16),0x85EBCA6B); z=Math.imul(z^(z>>>13),0xC2B2AE35); return (z^(z>>>16))|0; };
+ let a=sm(),b=sm(),c=sm(),d=sm(); if(!(a|b|c|d))d=1;
+ return ()=>{ const r=Math.imul(rotl(Math.imul(b,5),7),9)>>>0, t=b<<9; c^=a; d^=b; b^=c; a^=d; c^=t; d=rotl(d,11); return r/4294967296; }; }
+function rate(year){let r=ERAS[0][1];for(const e of ERAS){if(year>=e[0])r=e[1];}return r/52}
+function poisson(l,r){if(l<=0)return 0;if(l>30){const u=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.2832*r());return Math.max(0,Math.round(l+Math.sqrt(l)*u))}const L=Math.exp(-l);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
+function pickAI(r){let u=r();for(const [a,s] of AI_SHARE){if(u<s)return a;u-=s;}return 1}
+// off(week) returns a Set of protection ids that are off that week.
+// ---------------------------------------------------------------- version 7 additions
+// Design: v7/01-design.md (values in its section 8). Targets: v7/00-targets.md. Step 1: random bloc only.
+// All new randomness uses a second generator (r2), so with CFG.v7=0 the game reproduces version 6 draw for draw.
+// flows: 'v7' = the 24 Nov review fixes (the bloc can leave; newcomers in the starting mix); 'v6' = version 6 player flows (diagnostic)
+// shock: the optional outside shock of the design (section 6), off by default: {week, trust (fall), control (jump)}
+// v9 switches (all off = version 8): emergRate per decade of game time (0 = none), defJudge 'control' (v8) or 'prevent' (v9)
+Object.assign(DEFAULTS,{emergRate:0,emergLen:26,emergShare:0.5,defJudge:'control',preventWindow:104,followers:0,exitVoice:0}); Object.assign(CFG,{emergRate:0,emergLen:26,emergShare:0.5,defJudge:'control',preventWindow:104,followers:0,exitVoice:0});   // followers: 1 = on (v9 option a); exitVoice: gamma (0 off)
+Object.assign(DEFAULTS,{v7:1,dropCost:0.03,bloc:'random',flows:'v7',shock:null,defenders:'fixed'}); Object.assign(CFG,{v7:1,dropCost:0.03,bloc:'random',flows:'v7',shock:null,defenders:'fixed'});   // defenders: 'fixed' = version 7, 'learning' = version 8
+// ---------------------------------------------------------------- version 10 additions (switches; defaults = version 9)
+const V10D={flowModel:'v9',blocLeave:1,newMix:'start',newBlocShare:null,arrElast:1,k1:0,k1Form:'decay',floor:0,k3:0,k4:0,suspend:null,reopenTerms:null,c:2,grabRule:'v9',grabTurnout:null,grabQuorum:'v9',arrScale:false,k1Sched:'all',k1Role:'keep'};
+// grabRule 'turnout' (design 2): in a grab vote each bloc member votes yes with the turnout probability (version 9 used 0.5 whatever the turnout; code review 30 Nov, finding 2)
+// grabTurnout: the grab-vote sensitivity (design 8): grab votes at their own turnout, for the bloc and the cooperators alike; k4: K4's signal strength s (design 5; version 9's exitVoice is left as it was)
+Object.assign(DEFAULTS,V10D); Object.assign(CFG,V10D);
+// MEASURED (v10/data/03-results-registrar.md, Registrar's records 1999-2022): weekly leave by tenure, under 26 weeks, 26 to 51, 52 and over; new players a year
+const LV=[0.0185,0.0244,0.0053], ARR=9.5;
+// MEASURED (same file): K1's return schedule h(t) = m * H0 * exp(-t / TAU), t in weeks since leaving (fitted to 36.2% within 5 years, median 155 days)
+const K1H0=0.011913, K1TAU=37.7, K1FLAT=0.00172;
+// MEASURED (same file, sensitivities): departures by inactivity only, 26.9% back within 5 years, median 231 days; fitted by the same recipe
+// (Red Team review of draft 5, M2; Daniel 2 Dec). Used only under k1Sched 'inactivity'.
+const K1H0_IN=0.005850, K1TAU_IN=54.0;   // K1FLAT: constant weekly hazard with the same 5-year share (design 8 sensitivity, 'K1 without decay')
+// MEASURED (v10/data/assessor-turnout.json, 2019-2026): share of ballots cast FOR; used only for routine proposals under the participation floor (K2)
+const BALLOT=[0.58,0.25,0.17];   // MEASURED (Assessor 2019-2026, direct ballots): FOR, AGAINST, PRESENT. Used only under K2: given that a routine proposal is adopted,
+// its ballots are drawn conditional on FOR > AGAINST, and the floor counts its FOR votes (code review round 2, defect 2: one ballot, not two independent draws)
+const CENSUS=20, WEEK33=33*52, WINDOW10=10*26;   // emptying for the primary outcome: fewer than c cooperators or fewer than 5 players (design 6, decision 20)   // RULE (design 5): K2's fixed census; design 5 to 6: healthy at 33 years; revival within 10 cycles of 26 weeks
+const NP=14, NR=15;                                       // RULE (design): paper 1's power and rights groups
+const RIGHTS=['dignity','equal','life','slave','torture','express','freerel','assem','assoc','press','privacy','opinion','freemove','habcorp','presinoc'];
+let SCHED=null;                                           // MEASURED: share of constitutions in force with each right, 1789-2023 (02-borrowing-schedule.py)
+if(typeof require!=='undefined'){try{SCHED=require('../v7/borrowing-schedule.json')}catch(e){}}
+function setSchedule(s){SCHED=s}
+const H0=1789, H1=2023, HRATIO=(H1-H0)/(END-START);      // RULE (design): 1993.5-2026.9 in the game stands for 1789-2023
+function histYear(year){return Math.min(H1,Math.max(H0,Math.floor(H0+(year-START)*HRATIO)))}
+function share(k,hy){return SCHED.share[RIGHTS[k]][hy-H0]}
+const P={norm:0.80,relax:0.01,turnScale:0.5,turnFloor:0.25,rightsShare:0.10,judgeStep:0.05,   // ASSUMED, fixed 28 Nov (01-design.md section 8)
+ repress:0.5,repressStep:0.05,repressTrust:0.001,undo:0.5,drop:0.02,jcap:0.01,jcapFrom:0.30,jfree:0.02,
+ borrow:0.002,cover:0.5,coverTrust:0.01,coverMax:0.03,leave:0.002,leaveAfter:0.03,leaveWindow:26,
+ explore:0.10,forget:0.98,boost:1.5,boostMax:2.5,restore:0.05,
+ mobTurn:0.90,mobLen:26,fatigue:0.8,fatLen:26,reveal:0.5,scrLen:26,scrCost:0.9,pressRate:0.20,pressCost:0.9,judgeAfter:52};   // version 8 defenders (v8/01-design.md section 5)   // step 2, strategic bloc (design 8 and 11)
+
+function forGivenPass(V,rr){ if(V<=0)return 0; for(let t=0;t<200;t++){ let f=0,a=0; for(let j=0;j<V;j++){ const u=rr(); if(u<BALLOT[0])f++; else if(u<BALLOT[0]+BALLOT[1])a++; } if(f>a)return f; } return Math.ceil((V+1)/2); }
+// v6 grab vote, factored out so a text drop is voted the same way (with its own generator)
+function grabVote(rr,has,self,coopTurn,quorum,ai,force,info){ const fs=info&&info.fshare?info.fshare:0;
+ const hidden=!has('fora')&&rr()<0.25, d=rr()<0.25, tried=force===undefined?d:force, disguised=tried&&!(info&&info.scrut); if(info)info.disguised=tried;   // v8: under scrutiny a disguised grab is voted as open   // force: the strategic bloc's choice (the draw is still made, so the stream is unchanged)
+ const bt=info&&info.blocTurn!==undefined?info.blocTurn:0.5; let f=0,a=0; for(let j=0;j<self;j++)if(rr()<bt)f++; const fb=f;   // fb: the bloc's yes votes   // v10: bt is the turnout under grabRule 'turnout'
+ if(!hidden)for(let j=0;j<coopTurn;j++){let u=rr(); if(fs>0){ if(u<fs){f++;continue;} u=(u-fs)/(1-fs); }   // v9: a follower votes for the grab
+   if(disguised){if(u<0.35)f++;else if(u<0.8)a++;} else {if(u<0.04)f++;else if(u<0.89)a++;}}
+ const voters=hidden?f:(info&&info.quorumOnce?fb:f)+coopTurn, need=has('power')?ai:1;   // v10 grabQuorum 'once' (Daniel, 1 Dec; review of preregistration draft 2, M3): each voter counts once; 'v9' counted cooperators' yes votes twice
+ const ok=hidden?rr()<0.5:(!has('quorum')||voters>=quorum)&&f>0&&(need===1?f>a:f>=need*a);
+ return ok&&!(info&&info.floor>0&&f<info.floor);   // v10 K2: the participation floor also binds grabs (no extra draw)
+}
+
+function play(off,pSelf,r,opts){
+ opts=opts||{}; const rec=opts.recover; const ALL=new Set(IDS), keepOff=rec?new Set(IDS.filter(i=>!rec.on.includes(i))):null;
+ const V7=!!CFG.v7, r2=rng(opts.seed2!==undefined?opts.seed2:0x5EED), LOG=!!opts.log;
+ const T0=CFG.turnout===undefined?TURNOUT:CFG.turnout;   // v9: turnout from the measured voters and players (0.375 with 20 players)
+ let n=CFG.players,self=Math.round(n*pSelf),control=0,backlog=0,trust=1,lastTurnout=Math.round(n*T0);
+ let frozen=false,captured=false,jammed=false,hollow=false,dead=false,crisisWeeks=0,leg=0.8,par=false,entrenched=false;
+ const consent=0.03+0.03*r();                           // ASSUMED: without judges, 3% to 6% of open disputes settle by agreement each week
+ const path=[1],states=['ok']; let firstCrisis=null,firstType=null,backAt=null,typeAtReturn=null,crises=0,recoveries=0,lastState='ok',deadWeek=null,deadCause=null,endW=WEEKS;
+ let fut=null; const LAST=rec?WEEKS_NOW:WEEKS;          // the revival experiment stays inside the record
+ endW=LAST;   // v8 code review: a revival-experiment game that does not stop early ends at the end of the record, not 2056
+ // v7 state
+ const ctrl=LOG?new Float32Array(WEEKS+1):null;   // weekly control, logged for H1 only (no effect on play)
+ const pw=new Float64Array(NP), fav=new Uint8Array(NP), text=new Uint8Array(NR), prac=new Float64Array(NR).fill(P.norm);
+ let jcap=false, lastRevival=-1e9, onset=null; const caps=[], ev=[], snaps=[];
+ // step 2: the strategic bloc (01-design.md sections 5 and 11)
+ const STRAT=V7&&CFG.bloc==='strategic', blocOff=new Set(), TALLY={}, CHOICES={}; const pendingCover=[]; let lastElect=-1e9;   // cover choices waiting for the next election (Auditor step 2 review, 28 Nov)
+ function choose(dec,opts){ const T=TALLY[dec]||(TALLY[dec]={}); for(const o of opts)T[o]=T[o]||{a:0,s:0};
+  let o; if(r2()<P.explore)o=opts[Math.floor(r2()*opts.length)];
+  else{ const wts=opts.map(x=>(T[x].s+1)/(T[x].a+2)); let u=r2()*wts.reduce((a,b)=>a+b,0); o=opts[opts.length-1]; for(let i=0;i<opts.length;i++){if(u<wts[i]){o=opts[i];break}u-=wts[i];} }
+  const c=CHOICES[o]||(CHOICES[o]=[0,0]); c[jcap?1:0]++; return o; }
+ function record(dec,o,ok){ const T=TALLY[dec]; for(const x in T){T[x].a*=P.forget;T[x].s*=P.forget;} T[o].a+=1; if(ok)T[o].s+=1; }
+ // version 8: defenders who learn (v8/01-design.md). Own generator r3, so with defenders 'fixed' nothing here draws or changes.
+ const DEF=V7&&CFG.defenders==='learning', r3=rng(((opts.seed2!==undefined?opts.seed2:0x5EED)^0x2545F491)>>>0), DT={}, DCH={}, due=[], pressed=new Set();
+ const r5=rng(((opts.seed2!==undefined?opts.seed2:0x5EED)^0x1B873593)>>>0); const leftLog=[]; let fshare=0;   // v9 followers and exit-voice, own generator
+ const r4=rng(((opts.seed2!==undefined?opts.seed2:0x5EED)^0x7F4A7C15)>>>0); let emergUntil=-1; const emergOff=new Set();   // v9 emergencies, own generator
+ // ---- version 10 state (own generators r6, r7; nothing here draws unless a v10 switch is on)
+ const S2=opts.seed2!==undefined?opts.seed2:0x5EED, r6=rng((S2^0x68E31DA4)>>>0), r7=rng((S2^0x0B5297A4)>>>0);
+ const FA=CFG.flowModel==='A', C=CFG.c, FLOOR=CFG.floor>0?Math.round(CFG.floor*CENSUS):0;
+ const coopP=[], blocP=[], departed=[], k1Log=[];   // k1Log: every departure while K1 is on, with its return week (tests)   // flow model A: one entry per player {since, stay}; departed {bloc, left} (K1, both flow models)
+ const mixShare=()=>CFG.newBlocShare!==null?CFG.newBlocShare:CFG.newMix==='neutral'?0:pSelf;
+ const suspOff=new Set(); let suspWeek=-1, suspEnd=-1, suspCapOn=null; if(CFG.suspend)suspWeek=1+Math.floor(r7()*520);   // design 3: once, in the first ten years
+ let exitClosed=CFG.reopenTerms!==null, reopenAt=null;   // amendment A1, H-C: exit closed until reopenTerms election terms after a capture begins
+ let lastPass=0, label='ok', labelSince=1, endState=null, endOn=null, endRev=null, endInfo=null, emptyRun=0, emptySince=null, healthy33=null, n33=null;
+ let routineHealthy=0, healthyWeeks=0, routine33=0, healthy33w=0; const onBeforeOf=new Map();
+ const U8=()=>new Uint8Array(LAST+1), U16=()=>new Uint16Array(LAST+1);
+ const REC={ctl:U8(),n:U16(),self:U16(),on:U8(),fl:U8(),cl:U8(),bl:U8(),ca:U8(),ba:U8(),gh:U8(),gp:U8(),last:LAST};   // cl..ba: departures and arrivals (returns included) by role; gh, gp: grab votes held and passed (design 6, Fable F3)
+ let wk={cl:0,bl:0,ca:0,ba:0,gh:0,gp:0,routine:0,made:0}; let madeHealthy=0;
+ // K3 (design 5; code review finding 5): exactly round(L x founding cooperators) founders never leave; newcomers and returners are never stayers
+ if(FA){ const nStay=Math.round(CFG.k3*(n-self)); for(let i=0;i<n-self;i++)coopP.push({since:-52,stay:i<nStay}); for(let i=0;i<self;i++)blocP.push({since:-52}); }   // the founders start established (A2)
+ else if(CFG.k3>0||CFG.reopenTerms!==null||CFG.blocLeave!==1||CFG.newMix!=='start'||CFG.newBlocShare!==null||CFG.arrElast!==1) throw new Error('K3, the 1989 scenario and the flow switches need flowModel A');
+ const QONCE=CFG.grabQuorum==='once'; const BT=CFG.grabTurnout!==null?CFG.grabTurnout:CFG.grabRule==='turnout'?T0:undefined;   // the grab-vote sensitivity sets the bloc's grab turnout too (round 2, defect 6)
+ let mobUntil=-1, fatUntil=-1, scrUntil=-1, busyMob=-1, busyScr=-1, disgPassed=0; const DTRIG={mobilise:0,scrutinise:0,press:0};
+ function dchoose(dec,opts){ const T=DT[dec]||(DT[dec]={}); for(const o of opts)T[o]=T[o]||{a:0,s:0};
+  if(CFG.defForce){ const o=CFG.defForce==='act'?opts[0]:opts[1]; const c=DCH[o]||(DCH[o]=[0,0]); c[STRAT?1:0]++; return o; }   // diagnostic only: always act / never act (Auditor study review)
+  let o; if(r3()<P.explore)o=opts[Math.floor(r3()*opts.length)];
+  else{ const wts=opts.map(x=>(T[x].s+1)/(T[x].a+2)); let u=r3()*wts.reduce((a,b)=>a+b,0); o=opts[opts.length-1]; for(let i=0;i<opts.length;i++){if(u<wts[i]){o=opts[i];break}u-=wts[i];} }
+  const c=DCH[o]||(DCH[o]=[0,0]); c[STRAT?1:0]++; return o; }
+ function drecord(dec,o,ok){ const T=DT[dec]; for(const x in T){T[x].a*=P.forget;T[x].s*=P.forget;} T[o].a+=1; if(ok)T[o].s+=1; }
+ const TARGETS=['power','quorum','cfj','fora','elect'];   // RULE (design 11): the rule against freezing cannot be targeted
+ const log=(w,type,k,x)=>{if(LOG)ev.push([w,type,k===undefined?-1:k,x===undefined?0:x])};
+ if(V7){const hy=histYear(START); for(let k=0;k<NR;k++)if(r2()<share(k,hy))text[k]=1;}
+ // power rules: `control` stays the version 6 number; pw spreads it over the 14 rules (sum = 14 x control)
+ function addPower(d,w){ let amt=d*NP; while(amt>1e-12){ const open=[]; for(let i=0;i<NP;i++)if(pw[i]<1-1e-12)open.push(i); if(!open.length)break;
+   const i=open[Math.floor(r2()*open.length)], t=Math.min(amt,1-pw[i]); pw[i]+=t; amt-=t; } }
+ function takePower(d){ let amt=d*NP; while(amt>1e-12){ let i=-1; for(let j=0;j<NP;j++)if(pw[j]>1e-12&&(i<0||pw[j]>pw[i]))i=j; if(i<0)break;
+   const t=Math.min(amt,pw[i]); pw[i]-=t; amt-=t; } }
+ function flips(w){ for(let i=0;i<NP;i++){const f=pw[i]>=0.5?1:0; if(f!==fav[i]){fav[i]=f; log(w,'power',i,f);}} }
+ function meanP(){let s=0;for(let k=0;k<NR;k++)s+=prac[k];return s/NR}
+ function addRight(w,k,how){ if(!text[k]){text[k]=1; log(w,how,k);} }
+
+ for(let w=1;w<=LAST;w++){
+  let gone; if(rec){ if(firstCrisis===null||w<firstCrisis+rec.delay)gone=ALL; else{ if(backAt===null){backAt=w;typeAtReturn=lastState;} gone=keepOff; if(w>backAt+rec.follow){endW=w;break;} } } else gone=off(w);
+  // v10 design 3: the suspension event and its return by design
+  if(reopenAt!==null&&w>=reopenAt)exitClosed=false;   // A1 H-C: open from the start of week reopenAt (code review finding 13)
+  wk={cl:0,bl:0,ca:0,ba:0,gh:0,gp:0,routine:0,made:0};
+  if(CFG.suspend&&!dead){ if(w===suspWeek){ onBeforeOf.set('susp',IDS.filter(x=>!gone.has(x)&&!blocOff.has(x)&&!emergOff.has(x))); for(const x of onBeforeOf.get('susp'))if(x!=='nomic')suspOff.add(x); suspEnd=w+104; log(w,'susp',[...suspOff].reduce((m,x)=>m|1<<IDS.indexOf(x),0),[...blocOff].reduce((m,x)=>m|1<<IDS.indexOf(x),0)); }   // only protections then on are suspended (finding 9)
+   if(CFG.suspend==='design'&&suspOff.size&&(w===suspEnd||(suspCapOn!==null&&w===suspCapOn+26))){ suspOff.clear(); log(w,'susp-end'); } }
+  const has=id=>!gone.has(id)&&!blocOff.has(id)&&!emergOff.has(id)&&!suspOff.has(id); const year=START+w/52, hy=histYear(year);
+  // ASSUMED (forecast): after the record ends, each replay copies random four-year stretches of the record for its pace of proposals and disputes
+  let ty=year; if(year>=END){ if(!fut){fut={};for(let y=Math.floor(END);y<=Math.ceil(HORIZON);y+=4){const src=1993+Math.floor(r()*31);for(let j=0;j<4;j++)fut[y+j]=src+j;}} ty=fut[Math.floor(year)]+0.5; } const veto=gone.has('veto');
+  if(!dead){
+   const wasCaptured=captured, c0=control;
+   // ASSUMED (v9 option a): followers among the others; backlash for 52 weeks after a revival
+   fshare=CFG.followers?(w-lastRevival<=52?0:Math.min(0.5,0.5*(1-trust)+(w<=emergUntil?0.2:0))):0;
+   // ASSUMED (v9 variant): exit that emboldens those who stay
+   const evS=CFG.k4>0?CFG.k4:CFG.exitVoice, exitBoost=evS>0?1+evS*(leftLog.slice(-26).reduce((a,b)=>a+b,0)/Math.max(1,n)):1;   // v10 K4 uses k4; version 9's exitVoice unchanged
+   // ASSUMED (v9, design change 3): emergencies suspend each protection but the rule against freezing with chance emergShare, for emergLen weeks
+   if(CFG.emergRate>0){ if(w>emergUntil&&emergOff.size){emergOff.clear();log(w,'emerg-end');} if(w>emergUntil&&r4()<CFG.emergRate/520){emergUntil=w+CFG.emergLen; for(const x of IDS)if(x!=='nomic'&&r4()<CFG.emergShare)emergOff.add(x); log(w,'emerg',emergOff.size);} }
+   const mob=DEF&&w<=mobUntil, fat=DEF&&!mob&&w<=fatUntil, scrut=DEF&&w<=scrUntil;
+   const adoptNow=ADOPT;   // (v8 design review: ordinary business is not slowed; costs are paid in turnout)
+   const dcost=DEF?(fat?P.fatigue:1)*(scrut?P.scrCost:1)*(pressed.size?P.pressCost:1):1;   // ASSUMED (v8): the turnout cost of fatigue, scrutiny and pressing
+   // ASSUMED (design 6, scenarios only): a one-off outside shock, off by default
+   if(V7&&CFG.shock&&w===CFG.shock.week){trust=Math.max(0,trust-(CFG.shock.trust||0)); const before=control; control=Math.min(1,control+(CFG.shock.control||0)); addPower(control-before,w); log(w,'shock');}
+   // ASSUMED (v7): practice strengthens the opposition; at the norm, turnout is version 6's
+   const tf=V7?Math.max(P.turnFloor,1+P.turnScale*(meanP()-P.norm)):1;
+   // ASSUMED (design 8 and 11): the strategic bloc acts more when the odds are good; votes are not changed
+   const boost=STRAT?Math.min(P.boostMax,(lastTurnout<0.5*n?P.boost:1)*((w-lastElect>=1&&w-lastElect<=4)?P.boost:1)*(jcap?P.boost:1)):1;
+   if(frozen&&has('nomic'))frozen=false;                 // RULE 1698 voids the change that froze the rules
+   const k=poisson(rate(ty),r);
+   const quiet=r()<0.12; let tp=(quiet?0.2:T0)*tf; if(mob)tp=P.mobTurn; else tp*=dcost; tp=Math.min(0.9,tp*exitBoost);   // (v9: exitBoost is 1 unless exitVoice is on) ASSUMED (v8): mobilised others turn out at 0.9; otherwise the costs of fatigue, scrutiny and pressing
+   let coopTurn=0; for(let j=0;j<n-self;j++)if(r()<tp)coopTurn++;
+   let selfTurn=0; for(let j=0;j<self;j++)if(r()<T0)selfTurn++;
+   let coopTurnG=coopTurn; if(CFG.grabTurnout!==null){ coopTurnG=0; let tg=(quiet?0.2:CFG.grabTurnout)*tf; if(mob)tg=P.mobTurn; else tg*=dcost; tg=Math.min(0.9,tg*exitBoost); for(let j=0;j<n-self;j++)if(r7()<tg)coopTurnG++; }   // design 8 sensitivity: grab votes at their own turnout
+   const quorum=Math.max(2,Math.round(lastTurnout*2/3)); let grabbed=false,passedAny=false;
+   // ASSUMED (liberum veto): under unanimity one objection voids the whole week's business; a self-interested voter objects to a proposal 20% of the time, anyone else 1%
+   const voided=veto&&k>0&&r()<1-Math.pow(Math.pow(0.8,selfTurn)*Math.pow(0.99,coopTurn),k);
+   if(!frozen&&!voided){ for(let p=0;p<k;p++){
+    const ai=pickAI(r); const isGrab=r()<(n>0?self/n:0)*0.06*boost;
+    if(!isGrab){ wk.made++; if(!jammed&&(!has('quorum')||coopTurn+selfTurn>=quorum)&&r()<adoptNow&&(!FLOOR||forGivenPass(coopTurn+selfTurn,r7)>=FLOOR)){trust=Math.min(1,trust+0.0004);passedAny=true;lastPass=w;wk.routine++;} }
+    else{
+     let move=null;
+     if(STRAT){ const opts=['open','disguised',...TARGETS.filter(x=>has(x)).map(x=>'off:'+x)]; move=choose('grab',opts); }
+     if(move&&move.startsWith('off:')){   // RULE (design 11): switching a protection off is voted like a grab at index 3, open
+      const x=move.slice(4), ok=grabVote(r,has,self,coopTurnG,quorum,3,false,{fshare,floor:FLOOR,blocTurn:BT,quorumOnce:QONCE}); record('grab',move,ok); wk.gh++; if(ok)wk.gp++;
+      if(ok){blocOff.add(x);grabbed=true;lastPass=w;trust-=0.03+0.02*2;log(w,'off',TARGETS.indexOf(x));
+       if(DEF){ const o=dchoose('press',['press','wait']); if(o==='press')pressed.add(x); DTRIG.press++; due.push(CFG.defJudge==='prevent'?{w:w+CFG.preventWindow,dec:'press',o,ok:()=>!caps.some(c=>c.on>w&&c.on<=w+CFG.preventWindow)}:{w:w+P.judgeAfter,dec:'press',o,ok:()=>control<=c0+1e-12}); log(w,'d-press',o==='press'?1:0); } } else trust-=0.002;
+      continue; }
+     const gi={scrut,fshare,floor:FLOOR,blocTurn:BT,quorumOnce:QONCE}; const pass=grabVote(r,has,self,coopTurnG,quorum,ai,move===null?undefined:move==='disguised',gi); if(move)record('grab',move,pass); wk.gh++; if(pass)wk.gp++;
+     if(DEF&&pass&&gi.disguised){ disgPassed++; if(w>busyScr&&r3()<P.reveal){ const o=dchoose('scrutinise',['scrutinise','routine']); busyScr=w+P.judgeAfter; if(o==='scrutinise')scrUntil=w+P.scrLen;
+       DTRIG.scrutinise++; due.push(CFG.defJudge==='prevent'?{w:w+CFG.preventWindow,dec:'scrutinise',o,ok:()=>!caps.some(c=>c.on>w&&c.on<=w+CFG.preventWindow)}:{w:w+P.judgeAfter,dec:'scrutinise',o,ok:()=>control<=c0+1e-12}); log(w,'d-scr',o==='scrutinise'?1:0); } }   // RULE (v8 design 3): one test for all, control after 52 weeks
+     if(pass){grabbed=true;lastPass=w;
+      if(ai>=3&&r()<0.08){ if(!has('nomic')){frozen=true;break;} }
+      else{const before=control; control=Math.min(1,control+(ai>=4?0.15:ai===3?0.05:0.015));trust-=0.03+0.02*(ai-1);
+       if(V7){ addPower(control-before,w);
+        // ASSUMED (v7): a rewrite at index 3 or 4 during a capture is a bloc rule set; the bloc may add rights as cover
+        if(ai>=3&&wasCaptured){ log(w,'blocset',-1,meanP()); const cv=STRAT?choose('cover',['cover','none']):'cover'; if(STRAT)pendingCover.push(cv);
+         let got=0; if(cv==='cover')for(let q=0;q<NR;q++)if(!text[q]&&r2()<P.cover*share(q,hy)){addRight(w,q,'cover'); got+=P.coverTrust;} trust=Math.min(1,trust+Math.min(P.coverMax,got)); } }
+      }
+     } else trust-=0.002;
+    }
+   }}
+   if(V7&&!STRAT&&!frozen&&!voided){
+    // ASSUMED (v7): the bloc can try to drop a written right; voted like a grab
+    const written=[]; for(let q=0;q<NR;q++)if(text[q])written.push(q);
+    if(written.length&&control>0&&r2()<P.drop*control){ const q=written[Math.floor(r2()*written.length)];
+     if(grabVote(r2,has,self,coopTurnG,quorum,pickAI(r2),undefined,{fshare,floor:FLOOR,blocTurn:BT,quorumOnce:QONCE})){text[q]=0;trust-=CFG.dropCost;log(w,'drop',q);lastPass=w;} else trust-=0.002; }
+   }
+   if(!frozen&&!jammed&&k>0)leg=0.98*leg+0.02*(passedAny?1:0);
+   par=par?leg<LEG_OUT:leg<LEG_IN;
+   // ASSUMED: a bloc in control digs in after a while (v7: the vote count only; the judges are their own state); from then on neither repair nor elections can remove it
+   if(captured&&!entrenched&&r()<CFG.entrench)entrenched=true;
+   // RULE: officers are elected. ASSUMED: turnout of the others follows trust; a lost election halves the bloc's control
+   if(has('elect')&&w%CFG.electEvery===0&&control>0&&!entrenched){const m=CFG.mobil, tv=mob?P.mobTurn:(m<0?T0*Math.max(0.25,trust):m>0?T0+(0.9-T0)*Math.min(1,control/CAP):T0)*tf*dcost, cv0=binom(n-self,Math.min(CFG.k4>0?0.9:1,tv*exitBoost),r),sv0=binom(self,0.9,r), fv=fshare>0?binom(cv0,fshare,r5):0, cv=cv0-fv, sv=sv0+fv; const lost=cv>sv; if(lost){control*=0.5;trust=Math.min(1,trust+0.05); if(V7)for(let i=0;i<NP;i++)pw[i]*=0.5;} for(const pc of pendingCover.splice(0))record('cover',pc,!lost);}
+   else if(pendingCover.length&&has('elect')&&w%CFG.electEvery===0){for(const pc of pendingCover.splice(0))record('cover',pc,true);}   // no contest: the bloc did not lose
+   if(has('elect')&&w%CFG.electEvery===0)lastElect=w;   // the boost counts weeks after an election actually held
+   // RULE (design 11): the others can vote back a protection the bloc switched off
+   if(STRAT&&!frozen&&!voided)for(const x of [...blocOff]){ const pr=(DEF&&pressed.has(x)?P.pressRate:P.restore)*(CFG.k4>0?exitBoost:1); if((DEF?r3():r2())<pr&&coopTurn>selfTurn&&(!FLOOR||coopTurn>=FLOOR)){blocOff.delete(x);lastPass=w;pressed.delete(x);log(w,'restored',TARGETS.indexOf(x));} }   // v10 K4: the defenders' action scales with the exit signal
+   // v10 design 3, arm (c): a suspended protection comes back only by a passed vote of those present, at the same rate (own generator)
+   if(CFG.suspend==='vote'&&!frozen&&!voided)for(const x of [...suspOff]){ if(r7()<P.restore*(CFG.k4>0?exitBoost:1)&&coopTurn>selfTurn&&(!FLOOR||coopTurn>=FLOOR)){suspOff.delete(x);lastPass=w;log(w,'susp-restored',IDS.indexOf(x));} }
+   lastTurnout=Math.max(1,coopTurn+selfTurn);
+   backlog=Math.min(800,backlog+poisson((CASES[Math.floor(ty)]||72)/52,r));
+   const settled=poisson(backlog*(has('cfj')?JUDGED_PER_WEEK:consent),r); const judged=has('cfj')?Math.min(backlog,settled):0;
+   backlog=Math.max(0,backlog-settled);
+   trust-=0.00003*backlog; if(captured)trust-=0.001; if(frozen)trust-=0.002; if(par)trust-=0.001;
+   if(!grabbed){trust=Math.min(1,trust+0.004); if(!frozen&&!jammed&&!par&&!entrenched){const before=control; control=Math.max(0,control-0.004*CFG.repair*Math.max(trust,0.3)); if(V7)takePower(before-control);}}   // ASSUMED: the group repairs damage by amendment, faster when trust is high
+   if(V7){
+    const mp=meanP();
+    // ASSUMED (v7): some judged disputes concern rights; an independent judge lifts the practice of a written right
+    const rc=binom(judged,Math.min(1,P.rightsShare*mp/P.norm),r2);
+    for(let c=0;c<rc;c++){const q=Math.floor(r2()*NR); if(text[q]&&!jcap){prac[q]=Math.min(1,prac[q]+P.judgeStep); log(w,'judged',q);} else log(w,'unjudged',q,jcap?1:0);}
+    // ASSUMED (v7): repression by a bloc with control; an independent judge may undo it if the right is written
+    if(STRAT){ if(control>0&&r2()<(P.repress+P.drop)*control*boost){
+      const written=[]; for(let q=0;q<NR;q++)if(text[q])written.push(q);
+      const mv=choose('rights',written.length&&!frozen&&!voided?['repress','drop']:['repress']);
+      if(mv==='drop'){ const q=written[Math.floor(r2()*written.length)], ok=grabVote(r2,has,self,coopTurnG,quorum,pickAI(r2),undefined,{fshare,floor:FLOOR,blocTurn:BT,quorumOnce:QONCE}); record('rights','drop',ok);
+       if(ok){text[q]=0;trust-=CFG.dropCost;log(w,'drop',q);lastPass=w;} else trust-=0.002; }
+      else{ const q=Math.floor(r2()*NR), before=prac[q]; prac[q]=Math.max(0,prac[q]-P.repressStep); trust-=P.repressTrust; log(w,'repress',q); let undone=false;
+       if(text[q]&&!jcap&&has('cfj')&&r2()<P.undo){prac[q]=before; undone=true; log(w,'undone',q);} record('rights','repress',!undone); } } }
+    else if(control>0&&r2()<P.repress*control){const q=Math.floor(r2()*NR), before=prac[q]; prac[q]=Math.max(0,prac[q]-P.repressStep); trust-=P.repressTrust; log(w,'repress',q);
+     if(text[q]&&!jcap&&has('cfj')&&r2()<P.undo){prac[q]=before; log(w,'undone',q);} }   // undo restores the level before (Auditor code review, 28 Nov)
+    for(let q=0;q<NR;q++)prac[q]+=P.relax*(P.norm-prac[q]);      // ASSUMED (v7): left alone, practice relaxes toward the norm
+    // ASSUMED (v7): the judges can be captured while a bloc holds 30% control or more, and freed once it falls below
+    if(!jcap&&control>=P.jcapFrom&&r2()<P.jcap*control/CAP){jcap=true;log(w,'jcap');}
+    else if(jcap&&control<P.jcapFrom&&r2()<P.jfree){jcap=false;log(w,'jfree');}
+   }
+   trust=Math.max(0,trust);
+   let leave=0; for(let j=0;j<n-self;j++)if(CFG.exit&&r()<(0.002+0.03*(1-trust)*(1-trust))*(CFG.exitScale===undefined?1:CFG.exitScale))leave++;   // exitScale: exit friction for the option H sweep (1 = version 8)   // RULE: any player may leave. CFG.exit=0 models a community nobody can walk away from
+   let blocLeave=0; if(V7&&CFG.flows==='v7'&&CFG.exit){const pl=w-lastRevival<=P.leaveWindow?P.leaveAfter:P.leave; for(let j=0;j<self;j++)if(r2()<pl*(CFG.exitScale===undefined?1:CFG.exitScale))blocLeave++;}   // ASSUMED (v7 review fix): the bloc can leave too
+   if(!FA){
+    leftLog.push(leave); n-=leave+blocLeave; self-=blocLeave; wk.cl+=leave; wk.bl+=blocLeave;
+    if(CFG.k1>0){ for(let j=0;j<leave;j++){const d={bloc:false,left:w,ret:null}; departed.push(d); k1Log.push(d);} for(let j=0;j<blocLeave;j++){const d={bloc:true,left:w,ret:null}; departed.push(d); k1Log.push(d);} }
+    if(n<CFG.players&&r()<0.12*trust){n++; if(V7&&CFG.flows==='v7'&&r2()<pSelf){self++;wk.ba++;} else wk.ca++;}   // ASSUMED (v7 review fix): newcomers in the starting mix
+   }
+   if(FA){   // ---- v10 flow model A (amendment A2). The draws above (leave, blocLeave) are made and discarded, so r and r2 keep version 9's streams.
+    let left=0;
+    if(!exitClosed){
+     const extra=CFG.exit?0.03*(1-trust)*(1-trust):0, sc=CFG.exitScale===undefined?1:CFG.exitScale;   // ASSUMED (v9): trust-driven leaving on top of the measured base; exit off removes only this part
+     for(let i=coopP.length-1;i>=0;i--){ const p=coopP[i]; if(p.stay)continue; const a=w-p.since, base=a<26?LV[0]:a<52?LV[1]:LV[2];
+      if(r6()<(base+extra)*sc){ coopP.splice(i,1); left++; wk.cl++; if(CFG.k1>0){const d={bloc:false,left:w,ret:null}; departed.push(d); k1Log.push(d);} } }
+     if(CFG.blocLeave)for(let i=blocP.length-1;i>=0;i--){ const a=w-blocP[i].since, base=w-lastRevival<=P.leaveWindow?P.leaveAfter:(a<26?LV[0]:a<52?LV[1]:LV[2]);   // ASSUMED (v7): after a revival the bloc leaves faster
+      if(r6()<base*sc){ blocP.splice(i,1); wk.bl++; if(CFG.k1>0){const d={bloc:true,left:w,ret:null}; departed.push(d); k1Log.push(d);} } }
+     const lam=ARR*(CFG.arrScale?CFG.players/20:1)/52*Math.pow(Math.max(0,trust),CFG.arrElast), k=poisson(lam,r6);   // arrScale (Daniel, 1 Dec, decision 7): arrivals in proportion to the starting size   // MEASURED rate; ASSUMED: arrivals fall with trust (elasticity swept)
+     for(let j=0;j<k;j++){ if(r6()<mixShare()){blocP.push({since:w});wk.ba++;} else {coopP.push({since:w,stay:false});wk.ca++;} }
+    }
+    leftLog.push(left);
+    n=coopP.length+blocP.length; self=blocP.length;
+   }
+   if(CFG.k1>0&&!exitClosed){   // v10 K1: a former player returns with a weekly hazard that decays with time away; e returns with eir old role and a new tenure
+    for(let i=departed.length-1;i>=0;i--){ const d=departed[i], t=w-d.left; if(t>(CFG.k1Form==='constant'?100000:600)){departed.splice(i,1);continue;}   // a constant hazard never fades, so nobody is dropped
+     const hz=CFG.k1Form==='constant'?K1FLAT:CFG.k1Sched==='inactivity'?K1H0_IN*Math.exp(-t/K1TAU_IN):K1H0*Math.exp(-t/K1TAU);   // k1Sched, k1Role: sensitivities (Red Team review of draft 5, M2)
+     if(t>0&&r6()<CFG.k1*hz){ d.ret=w; departed.splice(i,1); const asBloc=d.bloc&&CFG.k1Role!=='coop'; if(asBloc)wk.ba++; else wk.ca++; if(FA){ if(asBloc)blocP.push({since:w}); else coopP.push({since:w,stay:false}); } else { n++; if(asBloc)self++; } } }
+    if(FA){ n=coopP.length+blocP.length; self=blocP.length; }
+   }
+   if(self>n)self=n;
+   if(DEF){ if(grabbed&&w>busyMob&&w>fatUntil){ const o=dchoose('mobilise',['mobilise','carry']); busyMob=w+P.judgeAfter;   // RULE (v8 design 3): one Mobilise decision at a time
+     if(o==='mobilise'&&w>fatUntil){mobUntil=w+P.mobLen; fatUntil=w+P.mobLen+P.fatLen;} DTRIG.mobilise++; due.push(CFG.defJudge==='prevent'?{w:w+CFG.preventWindow,dec:'mobilise',o,ok:()=>!caps.some(c=>c.on>w&&c.on<=w+CFG.preventWindow)}:{w:w+P.judgeAfter,dec:'mobilise',o,ok:()=>control<=c0+1e-12}); log(w,'d-mob',o==='mobilise'?1:0); }
+    for(let i=due.length-1;i>=0;i--)if(due[i].w===w){drecord(due[i].dec,due[i].o,due[i].ok()); due.splice(i,1);} }
+   captured=captured?control>=CAP_OUT:control>=CAP; if(!captured)entrenched=false; jammed=jammed?backlog>=DEAD/2:backlog>=DEAD; hollow=hollow?n<5:n<MINP;
+   if(V7){
+    flips(w);
+    if(captured&&!wasCaptured){onset=w; caps.push({on:w,rev:null,jcapAt26:null,blocShare:n>0?self/n:0,players:n,kind:n>0&&self/n>0.5?'exit':'grab',emerg:w<=emergUntil}); log(w,'onset',-1,meanP());   // blocShare, players: diagnostic only (29 Nov)
+     if(suspOff.size&&w>=suspWeek&&w<suspEnd&&suspCapOn===null)suspCapOn=w;   // v10 arm (b): return 26 weeks after a capture during the suspension
+     if(CFG.reopenTerms!==null&&reopenAt===null)reopenAt=w+CFG.reopenTerms*26; }   // v10 A1 H-C: exit reopens after a set number of terms
+    if(!captured&&wasCaptured){ lastRevival=w; pendingCover.length=0; const c=caps[caps.length-1];   // a revival comes before the next election: those cover choices are not scored
+     if(c)c.rev=w; log(w,'revival',-1,meanP());
+     // ASSUMED (v7): at a revival the winners write a new rule set and copy the era's rights
+     for(let q=0;q<NR;q++)if(!text[q]&&r2()<share(q,hy))addRight(w,q,'found'); }
+    const c=caps[caps.length-1]; if(c&&captured&&c.jcapAt26===null&&w-c.on===26)c.jcapAt26=jcap?1:0;
+    // ASSUMED (v7): quiet borrowing from the world's constitutions, outside captures
+    if(!captured)for(let q=0;q<NR;q++)if(!text[q]&&r2()<P.borrow*share(q,hy))addRight(w,q,'borrow');
+   }
+   const st=frozen?'frozen':captured?'capture':(jammed||par)?'deadlock':hollow?'hollow':'ok';
+   if(st!=='ok'){ if(lastState==='ok'){crises++; if(firstCrisis===null){firstCrisis=w;firstType=st;}} crisisWeeks++; if(crisisWeeks>=CFG.dieYears*52||(!FA&&CFG.k1===0&&n<=1)){dead=true;   // v10 (finding 1): under flow model A an empty game can refill, so n <= 1 is not instant death
+    deadWeek=w;deadCause=st;} }
+   else{ if(lastState!=='ok')recoveries++; crisisWeeks=0; }
+   lastState=dead?'dead':st;
+  }
+  // ---- v10 weekly record for the outcome classification (design 6); after death the last values repeat
+  if(lastState==='ok'){healthyWeeks++; routineHealthy+=wk.routine; madeHealthy+=wk.made; if(w<=WEEK33){healthy33w++; routine33+=wk.routine;}}   // 33-year version of cost condition 3 (Daniel, 1 Dec: both horizons)   // made: ordinary proposals considered (preregistration review M1)   // finding 13: passes counted in the week's own state
+  if(w===WEEK33){healthy33=lastState==='ok'; n33=n;}
+  { const ck=captured&&caps.length?caps[caps.length-1].kind:null; let m=0; for(let i=0;i<IDS.length;i++)if(has(IDS[i]))m|=1<<i;
+    REC.ctl[w]=Math.min(250,Math.floor(control*250)); REC.n[w]=n; REC.self[w]=self; REC.on[w]=m;   // floor, so ctl < 125 means control < 0.5 (finding 3)
+    REC.fl[w]=(captured?1:0)|(ck==='exit'?2:0)|(frozen?4:0)|(dead?8:0)|(!frozen&&!dead&&lastPass!==w?16:0)|(lastState==='ok'?32:0);   // 16: nothing passed this week; 32: version 9's healthy state
+    for(const k of ['cl','bl','ca','ba','gh','gp'])REC[k][w]=Math.min(255,wk[k]); }
+  if(ctrl)ctrl[w]=control;
+  if(w%STEP===0){ states.push(lastState); path.push(dead||lastState==='frozen'?0:Math.max(0,Math.min(1,1-control/CAP,1-backlog/DEAD,leg/LEG_OUT,(n-(MINP-1))/(CFG.players-(MINP-1)))));
+   if(LOG&&V7){ const s=new Uint8Array(NR*2+3); for(let q=0;q<NR;q++){s[q]=Math.round(prac[q]*250); s[NR+q]=text[q];} s[2*NR]=Math.round(control*250); s[2*NR+1]=jcap?1:0; s[2*NR+2]=captured?1:0; snaps.push(s);} }
+ }
+ REC.last=Math.min(LAST,endW);
+ const suspMask=onBeforeOf.has('susp')?onBeforeOf.get('susp').reduce((m,x)=>m|1<<IDS.indexOf(x),0):null;
+ const R33=Object.assign({},REC,{last:Math.min(REC.last,WEEK33)});   // the 33-year horizon (preregistration review H3)
+ const v10={healthyEnd:lastState==='ok',zero:zeroEnd(REC),zero33:zeroEnd(R33),healthy33,n33,   // healthyEnd: healthy in the last week of the game (decision 29)
+ passesPerProposal:madeHealthy?routineHealthy/madeHealthy:null,deadWeek,deadCause,
+  byC33:outcome(R33,2,suspMask,suspWeek), onsets:onsetSummary(REC,2,suspMask,suspWeek),stayers:FA?coopP.filter(p=>p.stay).length:0,k1Log:opts.keepRec?k1Log:undefined,ordinaryPerYear:healthyWeeks?routineHealthy/(healthyWeeks/52):null,ordinaryPerYear33:healthy33w?routine33/(healthy33w/52):null,
+  byC:{1:outcome(REC,1,suspMask,suspWeek),2:outcome(REC,2,suspMask,suspWeek),3:outcome(REC,3,suspMask,suspWeek)}};
+ return{path,states,final:lastState,firstCrisis,firstType,crises,recoveries,deadWeek,deadCause,typeAtReturn,stuck:firstCrisis!==null,caps,ev,snaps,ctrl,choices:CHOICES,defChoices:DCH,defTriggers:DTRIG,defTally:DT,endW,backAt,v10,rec:opts.keepRec?REC:undefined};
+}
+
+// ---------------------------------------------------------------- v10 outcome classification (design 6), pure functions of the weekly record
+// Revised after code review rounds 1 and 2 (30 Nov). Weekly family, in order of precedence: dead > frozen > a capture (by exit: 'loss';
+// by grab: 'grab') > emptied > ok. Stalled runs are tracked on their own (round 2, defect 7), so a short capture inside a stall does not hide it.
+//   Emptied, for the primary outcome: fewer than 5 players or no cooperators, in a run of 13 weeks or more. It does not depend on c, so a loss by exit does not
+//   either (design 6; round 2, defect 1, replacing round 1's CMAX = 3). An emptied week joins a capture by grab that precedes it; otherwise it is
+//   part of a loss by exit if the bloc holds more than half of the players.
+//   Split (c): a loss-by-exit week is 'capture-exit' if captured by exit and not in a run of 13+ weeks with fewer than c cooperators or 5 players;
+//   otherwise 'emptied'.
+//   Stalled: weeks in a run of 52 or more in which nothing passed and the rules were not frozen.
+function runs(L,cond,min){ const out=new Uint8Array(L+1); let st=null; for(let w=1;w<=L+1;w++){ const x=w<=L&&cond(w); if(x&&st===null)st=w; if(!x&&st!==null){ if(w-st>=min)for(let v=st;v<w;v++)out[v]=1; st=null; } } return out; }
+// Emptying for the primary outcome is design 6's rule as frozen: fewer than c cooperators or fewer than 5 players, for 13 weeks (Daniel, 2 Dec,
+// decision 20, after the Red Team's review of draft 6, H1). zeroRule: the rule of drafts 2 to 6 (no cooperators left, whatever c), as a sensitivity.
+function labels(R,c,zeroRule){ const L=R.last, alive=w=>!(R.fl[w]&8), co=w=>R.n[w]-R.self[w];
+ const eLoss=runs(L,w=>alive(w)&&(R.n[w]<5||(zeroRule?co(w)===0:co(w)<c)),13),
+       eC=runs(L,w=>alive(w)&&(co(w)<c||R.n[w]<5),13), stall=runs(L,w=>(R.fl[w]&16)!==0,52);
+ const fam=new Array(L+1).fill('ok'), split=new Array(L+1).fill(null);
+ for(let w=1;w<=L;w++){ const f=R.fl[w];
+  fam[w]=f&8?'dead':f&4?'frozen':(f&1)?((f&2)?'loss':'grab'):eLoss[w]?(fam[w-1]==='grab'?'grab':'loss'):'ok';
+  if(fam[w]==='loss')split[w]=(f&1)&&(f&2)&&!eC[w]?'capture-exit':'emptied'; }
+ return {fam,split,eC,stall};
+}
+const bmAt=(R,u)=>R.n[u]>0&&R.self[u]/R.n[u]>0.5;
+// End state: the first state that lasts 52 weeks or more (dead lasts to the end); a stall wins only if complete before the other state begins.
+// A loss by exit begins at the first week of its run in which the bloc holds more than half of the players, or a capture by exit (decision 28;
+// round 2, defect 3; round 3, finding 2), and must last 52 weeks from there. An emptying without a majority that already lasted 52 weeks
+// before the majority came is the first end state (design 6's precedence; round 3, finding 2a; test T47). A run that lasts 52 weeks without that is 'emptied-other'. Split 'emptied' if any of its first 52 weeks is emptied.
+function endState(R,c,zeroRule){ const {fam,split,eC,stall}=labels(R,c,zeroRule), L=R.last; let A=null;
+ let w=1; while(w<=L&&!A){ const g=fam[w]; if(g==='ok'){w++;continue;} let v=w; while(v<=L&&fam[v]===g)v++;
+  if(g==='dead')A={end:'dead',on:w};
+  else if(v-w>=52){
+   if(g==='grab'){ let emp=false; for(let u=w;u<Math.min(v,w+52);u++)if(eC[u])emp=true; A={end:'capture-grab',on:w,thenEmptied:emp,blocShare:R.self[w]/Math.max(1,R.n[w]),players:R.n[w]}; }
+   else if(g==='frozen')A={end:'frozen',on:w};
+   else { let on=null; const capE=u=>(R.fl[u]&1)&&(R.fl[u]&2);   // the first week inside this run with a bloc majority, or a capture by exit (decision 28; round 3, 2b; round 4, 2)
+    for(let u=w;u<v&&on===null;u++){ if(capE(u)||bmAt(R,u)){on=u;break;} }   // design 6's wording (Daniel, 2 Dec, decision 28): the first week inside the loss run with a bloc majority, or a capture by exit; drafts 2 to 8 needed 13 weeks of majority
+    if(on!==null&&on-w<52&&v-on>=52){ let emp=false; for(let u=on;u<Math.min(v,on+52);u++)if(split[u]==='emptied')emp=true;
+     A={end:'loss-exit',split:emp?'emptied':'capture-exit',on,blocShare:R.self[on]/Math.max(1,R.n[on]),players:R.n[on]}; }
+    else if(on===null||on-w>=52)A={end:'emptied-other',on:w}; } }   // otherwise neither part lasted 52 weeks: keep scanning (round 4, finding 1)
+  w=v; }
+ let S=null; for(let u=1;u<=L;u++)if(stall[u]){S={end:'stalled',on:u};break;}
+ if(S&&(!A||S.on+52<=A.on))return S; return A||{end:'none'};   // a stall wins only if its 52 weeks were complete before the other state began (round 3, finding 1)
+}
+// Revival (design 6): within 10 cycles of the loss's onset the game is healthy again: no capture, frozen, emptied or stalled state, version 9's
+// healthy state, the bloc's share of the rules below 0.5, at least c cooperators and 5 players present, and every protection on in the week before
+// onset on again (for a loss that begins after the suspension: every protection on before the suspension). Censored without a full window.
+// sustain > 1 (sensitivity, Red Team review of draft 5, M3): the conditions must hold for that many weeks in a row, starting inside the window;
+// censored if the last such run could not finish before the record ends.
+function revival(R,c,on,mask,sustain){ const need=mask!==null&&mask!==undefined?mask:R.on[Math.max(1,on-1)], {fam,stall}=labels(R,c), S=sustain||1;
+ const okAt=w=>!(R.fl[w]&8)&&fam[w]==='ok'&&!stall[w]&&(R.fl[w]&32)&&R.ctl[w]<125&&(R.n[w]-R.self[w])>=c&&R.n[w]>=5&&(R.on[w]&need)===need;
+ if(on+WINDOW10+S-1>R.last){ for(let w=on+1;w<=R.last;w++){ if(R.fl[w]&8)return{censored:false,rev:null}; if(okAt(w))break; }   // decisions 30 and 32: in a window cut short by the end of the record, a death before any healthy week is a non-revival; otherwise censored
+  return{censored:true}; }
+ for(let w=on+1;w<=on+WINDOW10;w++){ if(R.fl[w]&8)return{censored:false,rev:null};
+  if(okAt(w)){ let k=1; while(k<S&&okAt(w+k))k++; if(k>=S)return{censored:false,rev:w}; } }
+ return{censored:false,rev:null};
+}
+// How the majority forms (design 6, Fable F3): flows over the 4 cycles up to and including the onset week (round 2, defect 8), and grab votes
+// from the first week the bloc held more than half up to onset. Recorded for losses by exit only: without an onset there is no "before".
+function formation(R,on){ const a=Math.max(1,on-103), sum=k=>{let t=0;for(let w=a;w<=on;w++)t+=R[k][w];return t};
+ let h=on-1; while(h>=1&&bmAt(R,h))h--; let gh=0,gp=0; for(let w=Math.max(1,h+1);w<=on;w++){gh+=R.gh[w];gp+=R.gp[w];}
+ return{coopLeft:sum('cl'),blocLeft:sum('bl'),coopArrived:sum('ca'),blocArrived:sum('ba'),grabVotesHeld:gh,grabVotesPassed:gp,halfWeek:h>=1?h:null};
+}
+// Every onset, whatever its length (preregistration review H5; Gemini review of draft 3, M2): the first week of a capture by exit, or of a run of
+// 13 weeks or more with a bloc majority. One episode, one onset: a new onset counts only after the last episode recovered, at any later week
+// (Gemini M1 on draft 4: an episode that never recovers yields no second onset). Recovery: the first week in which the bloc no longer holds a
+// majority and the design's revival conditions hold (family ok, not stalled, version 9 healthy, control < 0.5, c cooperators and 5 players, the
+// protections on before onset on again); "back" counts it only within 260 weeks. Kind: the worst state reached in the episode, from onset to
+// recovery or 260 weeks, whichever comes first: E an emptying, else C a capture by exit, else M a bloc majority only. E outranks C, as in
+// endState's split (a capture followed by emptying counts as emptying). Censoring by window alone, as revival() does: c52 if fewer than 52 weeks remain, c260 if fewer than 260 remain.
+// Descriptive only; it does not touch the frozen outcome.
+function onsets(R,c,suspMask,suspWeek){ const L=R.last, {fam,split,stall}=labels(R,c), alive=u=>!(R.fl[u]&8);
+ const bm13=runs(L,u=>alive(u)&&bmAt(R,u),13), capE=u=>(R.fl[u]&1)&&(R.fl[u]&2), out=[]; let until=0;
+ for(let w=1;w<=L;w++){ if(!((capE(w)&&!(w>1&&capE(w-1)))||(bm13[w]&&!bm13[w-1])))continue; if(w<=until)continue;
+  const need=suspMask!==null&&suspMask!==undefined&&suspWeek>0&&w>=suspWeek?suspMask:R.on[Math.max(1,w-1)]; let rec=null;
+  for(let u=w+1;u<=L;u++){ if(R.fl[u]&8)break;
+   if(!bmAt(R,u)&&fam[u]==='ok'&&!stall[u]&&(R.fl[u]&32)&&R.ctl[u]<125&&(R.n[u]-R.self[u])>=c&&R.n[u]>=5&&(R.on[u]&need)===need){rec=u;break;} }
+  const back=rec!==null&&rec-w<=WINDOW10?rec-w:null;
+  let kind='M'; const end=Math.min(L,w+WINDOW10,back===null?L:w+back);
+  for(let u=w;u<=end;u++){ if(fam[u]==='loss'){ if(split[u]==='emptied'){kind='E';break;} kind='C'; } }   // emptying outranks capture by exit, as in the split (Gemini review of draft 5, M1)
+  until=rec===null?L:rec;
+  out.push({on:w,back,kind,c52:w+52>L,c260:w+WINDOW10>L}); }
+ return out; }
+function onsetSummary(R,c,suspMask,suspWeek){ const o=onsets(R,c,suspMask,suspWeek);
+ return {n:o.length,back52:o.filter(x=>!x.c52&&x.back!==null&&x.back<=52).length,n52:o.filter(x=>!x.c52).length,
+  back260:o.filter(x=>!x.c260&&x.back!==null).length,n260:o.filter(x=>!x.c260).length,firstOn:o.length?o[0].on:null,firstBack:o.length?o[0].back:null,
+  list:o.map(x=>[x.on,x.back,x.kind,x.c52?1:0,x.c260?1:0])}; }   // list: every onset [week, weeks to recovery or null, kind, censored at 52, censored at 260]
+// The run record's revival code (Red Team review of draft 7, H3): 1 revived; 0 not revived, including a game that died inside a full window;
+// null censored, or no loss by exit or capture by grab.
+function revCode(x){ return (x.end==='loss-exit'||x.end==='capture-grab')?(x.censored?null:(x.rev!==null&&x.rev!==undefined?1:0)):null; }
+function zeroEnd(R){ const e=endState(R,2,true); return {end:e.end,split:e.split||null}; }   // the zero-cooperator emptying rule of drafts 2 to 6, as a sensitivity (decision 20); outside play, where endState is a local
+function outcome(R,c,suspMask,suspWeek){ const e=endState(R,c);
+ if(e.end==='loss-exit'||e.end==='capture-grab'){ const mask=suspMask!==null&&suspWeek!==undefined&&suspWeek>0&&e.on>=suspWeek?suspMask:null;
+  Object.assign(e,revival(R,c,e.on,mask)); const s26=revival(R,c,e.on,mask,26); e.rev26=s26.censored?null:s26.rev!==null?1:0;   // sustained revival, 26 weeks (sensitivity)
+  if(e.end==='loss-exit')e.formation=formation(R,e.on); }
+ return e; }
+function runScenario(off,pSelf,seed,runs,opts){return Array.from({length:runs},(_,i)=>play(off,pSelf,rng(seed*7919+i),Object.assign({seed2:(seed*7919+i)^0x9E3779B9},opts||{})))}
+// Recovery experiment: same games (same seeds) under each reinstatement, so the comparison is like for like.
+function recoveryPlan(){
+ const conds=[{id:'none',label:'Nothing',on:[]},...RULES.map(x=>({id:x.id,label:x.rule,on:[x.id]})),{id:'all',label:'All six',on:IDS}];
+ const butOne=RULES.map(x=>({id:'but-'+x.id,label:'All except: '+x.rule,on:IDS.filter(i=>i!==x.id)}));
+ return{conds,butOne,out:{}};
+}
+function recoveryRun(c,pSelf,seed,runs,delay){const res={};
+ for(let i=0;i<runs;i++){const g=play(null,pSelf,rng(seed*7919+i),{seed2:(seed*7919+i)^0x9E3779B9,recover:{on:c.on,delay:delay||26,follow:260}}); if(!g.typeAtReturn||g.typeAtReturn==='ok')continue;
+  const t=g.typeAtReturn==='dead'?g.deadCause:g.typeAtReturn;   // a game that died before the rules came back still counts, as a failure, under what killed it
+  res[t]=res[t]||{n:0,ok:0}; res[t].n++; if(g.final==='ok')res[t].ok++; }
+ return{label:c.label,res};
+}
+function recovery(pSelf,seed,runs,delay){const R=recoveryPlan(); for(const c of [...R.conds,...R.butOne])R.out[c.id]=recoveryRun(c,pSelf,seed,runs,delay); return R;}
+if(typeof module!=='undefined')module.exports={revCode,K1H0_IN,K1TAU_IN,setGenerator,onsets,onsetSummary,K1FLAT,grabVote,forGivenPass,labels,endState,revival,formation,outcome,V10D,LV,ARR,K1H0,K1TAU,CENSUS,WEEK33,WINDOW10,RULES,IDS,runScenario,recovery,play,rng,WEEKS,WEEKS_NOW,START,END,CFG,DEFAULTS,P,RIGHTS,NP,NR,histYear,setSchedule,STEP};
+
+</script>
+<script type="text/plain" id="reprosrc">
+// The Floor Game, version 10. Copyright (c) 2026 Daniel Glaessl. MIT License.
+// Rerun a Floor Game study file outside the browser, game for game.
+// Usage: node reproduce-study.js my-study.floorgame.json [path/to/sim10.js]  ->  prints the summary as CSV
+// Needs Node 18 or later, sim10.js and borrowing-schedule.json in one folder (all three download from the Floor Game page). Game i of a setting uses rng(seed*7919+i),
+// exactly as runScenario in sim10.js and as the page does, so the counts match the page's.
+const fs=require('fs'), path=require('path'), crypto=require('crypto');
+const [file,simPath]=[process.argv[2],process.argv[3]||path.join(__dirname,'sim10.js')];
+if(!file){ console.error('usage: node reproduce-study.js study.json [sim10.js]'); process.exit(1); }
+const study=JSON.parse(fs.readFileSync(file,'utf8'));
+if(study.format!=='floor-game-study')throw new Error('not a Floor Game study file');
+const code=fs.readFileSync(simPath,'utf8'), hash=crypto.createHash('sha256').update(code).digest('hex');
+if(study.model&&study.model.sha256&&study.model.sha256!==hash)console.error('warning: the study was made with model',study.model.sha256.slice(0,12),'but this sim10.js is',hash.slice(0,12));
+const sim=require(path.resolve(simPath));
+if(!sim.CFG||!sim.runScenario)throw new Error('sim10.js did not load');
+// the borrowing schedule (data the model reads): borrowing-schedule.json next to sim10.js, as downloaded from the page
+const schedPath=path.join(path.dirname(path.resolve(simPath)),'borrowing-schedule.json');
+if(fs.existsSync(schedPath))sim.setSchedule(JSON.parse(fs.readFileSync(schedPath,'utf8')));
+const BASE={bloc:'strategic',defenders:'fixed',defJudge:'prevent',flowModel:'A',grabRule:'turnout',grabQuorum:'once'};
+const IDS=['power','nomic','cfj','quorum','fora','elect'];
+function cfgOf(s){ const c={players:s.players,turnout:s.T,exit:s.exit,k1:s.k1,k1Role:s.role,k1Form:s.k1f,floor:s.floor,k4:s.k4,suspend:null,reopenTerms:null,
+  newBlocShare:s.nbs<0?null:s.nbs,arrScale:!!s.arrScale,arrElast:s.ae,blocLeave:s.blocLeave,k3:s.k3,electEvery:s.elect,dieYears:s.die,mobil:s.mobil};
+ if(s.susp==='1989'){c.suspend='never';c.reopenTerms=s.reopen;} else if(s.susp!=='none')c.suspend=s.susp;
+ if(s.def==='learning')Object.assign(c,{defenders:'learning',defJudge:'control'}); else if(s.def==='always')Object.assign(c,{defenders:'learning',defForce:'act'}); else if(s.def==='never')Object.assign(c,{defenders:'learning',defForce:'wait'});
+ return c; }
+const ENDS=['none','loss-exit','capture-grab','emptied-other','stalled','frozen','dead'];
+const save=Object.assign({},sim.CFG);
+console.log(['setting','name','games','seed','healthy33_pct','healthyEnd_pct',...ENDS.map(e=>e+'_pct')].join(','));
+study.settings.forEach((st,k)=>{ const s=st.rules; const offSet=new Set(IDS.filter(id=>id!=='nomic'&&!s.prot.includes(id)));
+ for(const key in sim.CFG)delete sim.CFG[key]; Object.assign(sim.CFG,save,BASE,cfgOf(s));
+ const N=study.gamesPerSetting, cnt=Object.fromEntries(ENDS.map(e=>[e,0])); let h=0,he=0;
+ for(const g of sim.runScenario(()=>offSet,s.bloc,study.seed,N,{})){ cnt[g.v10.byC[s.c].end]++; if(g.v10.healthy33)h++; if(g.v10.healthyEnd)he++; }
+ const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+ console.log([k+1,q(st.name),N,study.seed,(100*h/N).toFixed(2),(100*he/N).toFixed(2),...ENDS.map(e=>(100*cnt[e]/N).toFixed(2))].join(',')); });
+
+</script>
+<script>
+(function(){
+'use strict';
+const FD=JSON.parse(document.getElementById('fulldata').textContent); const FULL=FD.on===true;
+const MODEL={name:'The Floor Game',version:'10',file:'sim10.js',sha256:'cfadd0b3dbffc4abac876cc105c581d13f80a37d1af6904311ae0c8ec91a94bb',page:'pre-2026-12-03'};
+setSchedule(JSON.parse(document.getElementById('sched').textContent));
+const SUM=JSON.parse(document.getElementById('summary').textContent);
+const CFG0=Object.assign({},CFG);
+const BASECFG={bloc:'strategic',defenders:'fixed',defJudge:'prevent',flowModel:'A',grabRule:'turnout',grabQuorum:'once'};
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- end states
+const ENDS=[['none','Still standing','--okfill'],['loss-exit','Lost by exit','--redline'],['capture-grab','Captured by a vote grab','--capture'],
+ ['emptied-other','Emptied another way','--emptied'],['stalled','Stalled, nothing passes','--stalled'],['frozen','Frozen','--frozen'],['dead','Died, stuck too long','--dead']];
+function legend(el,items){ el.innerHTML=items.map(([,l,c])=>`<span><i style="background:var(${c})"></i>${esc(l)}</span>`).join(''); }
+
+// ---- every rule a visitor can set. basic: shown as buttons; the rest under "More rules". Values are validated against this list everywhere
+// (controls, links, study files), so nothing outside it ever reaches the simulator.
+const PROT=[['power','Bigger majorities'],['nomic','No freezing'],['cfj','Judges'],['quorum','Quorum'],['fora','Public fora'],['elect','Elections']];
+const PARAMS=[
+ {k:'T',label:'Turnout',basic:true,def:0.375,min:0.05,max:0.95,step:0.005,opts:[[0.3,'0.3'],[0.375,'0.375 (Agora)'],[0.48,'0.48'],[0.6,'0.6'],[0.75,'0.75']],help:'Share of players who vote in a week.'},
+ {k:'exit',label:'Exit',basic:true,def:1,opts:[[1,'Open'],[0,'Closed']]},
+ {k:'k1',label:'Right of return',basic:true,def:0,min:0,max:4,step:0.05,opts:[[0,'Off'],[0.5,'Half'],[1,'Agora rate'],[2,'Double']],help:'Return rate as a multiple of the rate in Agora\'s record.'},
+ {k:'role',label:'Those who return come back',basic:true,def:'keep',opts:[['keep','In their old role'],['coop','As cooperators']]},
+ {k:'floor',label:'Participation floor',basic:true,def:0,min:0,max:0.5,step:0.05,opts:[[0,'Off'],[0.15,'3 yes votes'],[0.2,'4 yes votes'],[0.25,'5 yes votes']],help:'Yes votes every change needs, as a share of a census of 20 (0.2 = 4 votes).'},
+ {k:'susp',label:'Suspension, once in the first ten years',basic:true,def:'none',opts:[['none','None'],['design','Back after two years'],['vote','Back by vote'],['never','Never back'],['1989','Never back, border shut, reopens']]},
+ {k:'k4',label:'Departures as a signal',basic:true,def:0,min:0,max:8,step:0.25,opts:[[0,'Off'],[2,'On']],help:'Strength of the signal: how much recent departures lift turnout and repairs.'},
+ {k:'players',label:'Players at the start',def:20,min:10,max:60,step:1,int:true},
+ {k:'bloc',label:'Bloc share at the start',def:0.3,min:0.05,max:0.5,step:0.05,help:'0.3 = 6 of 20.'},
+ {k:'nbs',label:'Newcomers who join the bloc',def:-1,min:-1,max:0.6,step:0.05,help:'-1 = the same share as at the start.'},
+ {k:'arrScale',label:'Arrivals grow with the game\'s size',def:0,opts:[[0,'No'],[1,'Yes']]},
+ {k:'ae',label:'Arrivals follow trust',def:1,min:0,max:3,step:0.25,help:'0 = arrivals ignore trust; 1 = as calibrated.'},
+ {k:'blocLeave',label:'Bloc members can leave',def:1,opts:[[1,'Yes'],[0,'No']]},
+ {k:'k1f',label:'Return schedule',def:'decay',opts:[['decay','Fading, as measured'],['constant','Constant']]},
+ {k:'k3',label:'Cooperators who never leave',def:0,min:0,max:0.5,step:0.05,help:'Share of cooperators who stay whatever happens.'},
+ {k:'reopen',label:'1989: exit reopens after',def:2,min:1,max:6,step:1,int:true,help:'Election terms after a capture. Used only with "Never back, border shut, reopens".'},
+ {k:'elect',label:'Weeks between elections',def:26,min:13,max:104,step:1,int:true},
+ {k:'die',label:'Years stuck before a game dies',def:3,min:1,max:30,step:1,int:true},
+ {k:'mobil',label:'When the bloc gains control, the others',def:0,opts:[[-1,'Give up'],[0,'Carry on'],[1,'Mobilise']]},
+ {k:'def',label:'Defenders',def:'fixed',opts:[['fixed','As calibrated'],['learning','Learn from results'],['always','Always act'],['never','Never act']],help:'Players who act against a grab: as calibrated on Agora, learning, always, never.'},
+ {k:'c',label:'Lost when cooperators fall below',def:2,opts:[[1,'1'],[2,'2'],[3,'3']],help:'Used only to classify how a game ended.'},
+];
+const PK=Object.fromEntries(PARAMS.map(p=>[p.k,p]));
+const DEF=Object.assign(Object.fromEntries(PARAMS.map(p=>[p.k,p.def])),{prot:PROT.map(p=>p[0])});
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(DEF);
+function valid(p,v){ if(p.min===undefined){ const o=p.opts.find(o=>String(o[0])===String(v)); return o?o[0]:undefined; }
+ if(p.opts){ const o=p.opts.find(o=>String(o[0])===String(v)); if(o)return o[0]; }
+ const x=Number(v); if(!Number.isFinite(x)||x<p.min||x>p.max)return undefined; return p.int?Math.round(x):Math.round(x*10000)/10000; }
+function sanitize(o){ const s=clone(DEF); if(!o||typeof o!=='object')return s;
+ for(const p of PARAMS)if(o[p.k]!==undefined){ const v=valid(p,o[p.k]); if(v!==undefined)s[p.k]=v; }
+ if(Array.isArray(o.prot))s.prot=PROT.map(p=>p[0]).filter(id=>id==='nomic'||o.prot.includes(id)); return s; }
+function isAdvanced(s){ return PARAMS.some(p=>!p.basic&&String(s[p.k])!==String(p.def))||PARAMS.some(p=>p.basic&&p.opts&&!p.opts.some(o=>String(o[0])===String(s[p.k]))); }
+function cfgOf(s){ const c={players:s.players,turnout:s.T,exit:s.exit,k1:s.k1,k1Role:s.role,k1Form:s.k1f,floor:s.floor,k4:s.k4,suspend:null,reopenTerms:null,
+  newBlocShare:s.nbs<0?null:s.nbs,arrScale:!!s.arrScale,arrElast:s.ae,blocLeave:s.blocLeave,k3:s.k3,electEvery:s.elect,dieYears:s.die,mobil:s.mobil};
+ if(s.susp==='1989'){c.suspend='never';c.reopenTerms=s.reopen;} else if(s.susp!=='none')c.suspend=s.susp;
+ if(s.def==='learning')Object.assign(c,{defenders:'learning',defJudge:'control'}); else if(s.def==='always')Object.assign(c,{defenders:'learning',defForce:'act'}); else if(s.def==='never')Object.assign(c,{defenders:'learning',defForce:'wait'});
+ return c; }
+function describe(s){ const p=[]; for(const q of PARAMS)if(String(s[q.k])!==String(q.def)){ if(q.k==='role'&&s.k1===0)continue; if(q.k==='reopen'&&s.susp!=='1989')continue;
+  const o=q.opts&&q.opts.find(o=>String(o[0])===String(s[q.k])); p.push(q.label.split(',')[0].toLowerCase()+': '+(o?o[1]:s[q.k])); }
+ const off=PROT.filter(([id])=>id!=='nomic'&&!s.prot.includes(id)).map(p=>p[1].toLowerCase()); if(off.length)p.push('without '+off.join(', '));
+ const t=p.length?p.join('; '):"Agora's rules"; return t.charAt(0).toUpperCase()+t.slice(1); }
+
+// ---- controls
+function seg(el,opts,set,lab){ el.innerHTML=''; for(const [v,l] of opts){ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.dataset.v=String(v);
+  b.addEventListener('click',()=>{set(v); sync();}); el.appendChild(b);} if(lab)el.setAttribute('aria-label',lab); }
+function ctlBox(p){ const d=document.createElement('div'); d.className='ctl'; const sp=document.createElement('span'); sp.textContent=p.label; d.appendChild(sp); return d; }
+function buildControls(){ const box=$('controls'), adv=$('advControls'); box.innerHTML=''; adv.innerHTML='';
+ for(const p of PARAMS.filter(p=>p.basic)){ const d=ctlBox(p); const s=document.createElement('div'); s.className='seg'; s.setAttribute('role','group'); s.dataset.k=p.k;
+  seg(s,p.opts,v=>{S[p.k]=v; preset=null;},p.label); d.appendChild(s); box.appendChild(d); }
+ const d=ctlBox({label:'Protections in force'}); const ch=document.createElement('div'); ch.className='checks';
+ for(const [id,l] of PROT){ const lab=document.createElement('label'); const i=document.createElement('input'); i.type='checkbox'; i.value=id; i.disabled=id==='nomic';
+  i.addEventListener('change',()=>{ S.prot=[...ch.querySelectorAll('input:checked')].map(x=>x.value); preset=null; sync(); });
+  lab.append(i,document.createTextNode(l+(id==='nomic'?' (always)':''))); ch.appendChild(lab); }
+ d.appendChild(ch); box.appendChild(d);
+ // "More rules": every parameter as an exact value
+ for(const p of PARAMS){ const dd=ctlBox(p); if(p.help){ const h=document.createElement('small'); h.className='help'; h.textContent=p.help; dd.appendChild(h); }
+  let inp; if(p.min===undefined){ inp=document.createElement('select'); for(const [v,l] of p.opts){ const o=document.createElement('option'); o.value=String(v); o.textContent=l; inp.appendChild(o);} }
+  else { inp=document.createElement('input'); inp.type='number'; inp.min=p.min; inp.max=p.max; inp.step=p.step; inp.inputMode='decimal'; }
+  inp.dataset.k=p.k; inp.setAttribute('aria-label',p.label);
+  inp.addEventListener('change',()=>{ const v=valid(p,inp.value); if(v===undefined){ inp.setAttribute('aria-invalid','true'); return; } inp.removeAttribute('aria-invalid'); S[p.k]=v; preset=null; sync(); });
+  dd.appendChild(inp); adv.appendChild(dd); } }
+function sync(){ for(const s of document.querySelectorAll('#controls .seg')){ const k=s.dataset.k; for(const b of s.children)b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k]))); }
+ for(const i of document.querySelectorAll('#controls input'))i.checked=i.value==='nomic'||S.prot.includes(i.value);
+ for(const i of document.querySelectorAll('#advControls [data-k]'))if(document.activeElement!==i){ i.value=String(S[i.dataset.k]); i.removeAttribute('aria-invalid'); }
+ const roleSeg=document.querySelector('#controls .seg[data-k="role"]'); for(const b of roleSeg.children)b.disabled=S.k1===0;
+ for(const b of document.querySelectorAll('#rulesets button, #history button'))b.setAttribute('aria-pressed',String(b.dataset.id===preset));
+ const p=PRESETS.find(x=>x.id===preset); $('presetCard').innerHTML=p?(FULL&&FD.presets[p.id]?FD.presets[p.id]:p.card):'<b>Your own rules.</b> '+esc(describe(S))+'.';
+ const adv=isAdvanced(S); $('advNote').hidden=!adv; if(adv)$('advBox').open=true;
+ writeHash(); }
+
+// ---- shareable links: rules in the address; only values in PARAMS are accepted
+function writeHash(){ const q=[]; for(const p of PARAMS)if(String(S[p.k])!==String(p.def))q.push(p.k+'='+encodeURIComponent(S[p.k]));
+ const off=PROT.map(p=>p[0]).filter(id=>id!=='nomic'&&!S.prot.includes(id)); if(off.length)q.push('off='+off.join(','));
+ const h=preset&&preset!=='base'?'#set='+preset:(q.length?'#'+q.join('&'):''); try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){} }
+function readHash(){ const h=location.hash.slice(1); if(!h)return false; const kv={}; for(const part of h.split('&')){ const i=part.indexOf('='); if(i>0){ try{ kv[part.slice(0,i)]=decodeURIComponent(part.slice(i+1)); }catch(e){} } }
+ if(kv.set&&PRESETS.some(p=>p.id===kv.set)){ applyPreset(kv.set); return true; }
+ const o={}; let any=false; for(const p of PARAMS)if(kv[p.k]!==undefined){ o[p.k]=kv[p.k]; any=true; }
+ if(kv.off){ const off=kv.off.split(','); o.prot=PROT.map(p=>p[0]).filter(id=>!off.includes(id)); any=true; }
+ if(!any)return false; S=sanitize(o); preset=null; sync(); return true; }
+
+// ---- rule sets and moments in history (result text comes only from the full build's data)
+const PRESETS=[
+ {id:'base',kind:'rules',name:"Agora's rules",set:{},card:"<b>Agora's rules.</b> The real game's settings: turnout 0.375, exit open, no right of return, no floor, every protection in force. The baseline the experiment compares against."},
+ {id:'return',kind:'rules',name:'Add a right of return',set:{k1:1},card:"<b>A right of return.</b> Players who left come back at the rate Agora's record shows, in the role they left. Does a lost game come back?"},
+ {id:'coop',kind:'rules',name:'Return as cooperators',set:{k1:1,role:'coop'},card:"<b>Return as cooperators.</b> The same return rate, but everyone who comes back sides with the cooperators. An optimistic assumption: try it against the one above."},
+ {id:'floor',kind:'rules',name:'Add a floor of 4 yes votes',set:{floor:0.2},card:"<b>A participation floor.</b> Every change needs at least 4 yes votes out of 20, so a small bloc cannot pass rules alone. What else stops passing?"},
+ {id:'closed',kind:'rules',name:'Close the exit',set:{exit:0},card:"<b>No exit.</b> Nobody can leave. The cooperators have to stay and vote. Is that better or worse for the game?"},
+ {id:'bare',kind:'rules',name:'Strip the protections',set:{prot:['nomic']},card:"<b>No protections.</b> Only the rule against freezing the game stays. Everything else, from bigger majorities to elections, is gone."},
+ {id:'weimar',kind:'hist',name:'Weimar 1933',set:{susp:'never'},card:"<b>Weimar, 1933.</b> Liberties suspended by decree, then the Enabling Act; nothing inside the system brought them back. Here: every protection suspended once, never returned."},
+ {id:'india',kind:'hist',name:'India 1975',set:{susp:'design'},card:"<b>India, 1975 to 1977.</b> A 21-month emergency, then an election the incumbent lost. Here: protections suspended once and back after two years. Compare with \"Back by vote\"."},
+ {id:'veto',kind:'hist',name:'Liberum veto',set:{floor:0.25},card:"<b>Liberum veto, 1652 to 1791.</b> One deputy could break a Sejm; about a third of sejms passed nothing. Here: every change needs 5 yes votes out of 20."},
+ {id:'gdr',kind:'hist',name:'East Germany 1989',set:{susp:'1989',k4:2},card:"<b>East Germany, 1989.</b> The border opens and mass exit feeds mass protest. Here: protections gone, border shut until two terms after a capture, departures as a signal. The game has no voice outside the vote."},
+ {id:'spain',kind:'hist',name:'Spain 1976',set:{susp:'vote',k1:1,role:'coop'},card:"<b>Spain, 1976 to 1978.</b> The regime's parliament votes for reform, elections follow, the exiles come home. Here: protections back by vote, leavers return as cooperators."},
+ {id:'athens411',kind:'hist',name:'Athens 411 BC',set:{T:0.3},card:"<b>Athens, 411 BC.</b> With the fleet away at Samos, an assembly held outside the city voted the democracy away. Here: turnout falls from 0.375 to 0.3."},
+ {id:'athens403',kind:'hist',name:'Athens 403 BC',set:{susp:'design',k1:1,role:'coop'},card:"<b>Athens, 404 to 403 BC.</b> The Thirty ruled with Spartan backing; democrats fled, came back and restored the democracy with an amnesty. Here: protections back after two years, leavers return as cooperators."},
+ {id:'articles',kind:'hist',name:'Articles of Confederation',set:{floor:0.2},card:"<b>The Articles of Confederation, 1781 to 1789.</b> Major measures needed nine of thirteen states, amendments all thirteen. Here: every change needs 4 yes votes out of 20."},
+ {id:'diet',kind:'hist',name:'Perpetual Diet',set:{floor:0.25,die:30},card:"<b>The Perpetual Diet, 1663 to 1806.</b> The Empire's diet sat for 143 years, slow and often blocked, and lasted. Here: 5 yes votes out of 20, and a stuck game survives 30 years."},
+ {id:'cloture',kind:'hist',name:'Senate cloture 1975',set:{floor:0.15},card:"<b>US Senate cloture, 1917 and 1975.</b> Ending a filibuster needed two thirds; in 1975 the bar fell to three fifths. Here: the floor lowered to 3 yes votes out of 20."},
+ {id:'wall',kind:'hist',name:'Berlin Wall 1961',set:{exit:0,susp:'never'},card:"<b>The Berlin Wall, 1961.</b> After millions had left, the border was closed. Here: exit closed, protections suspended for good."},
+ {id:'poland',kind:'hist',name:'Poland 1981 to 1989',set:{susp:'vote',k3:0.25},card:"<b>Poland, 1981 to 1989.</b> Martial law suspended Solidarity; its members stayed and organised; the Round Table brought elections. Here: protections back by vote, a quarter of cooperators never leave."},
+ {id:'finland',kind:'hist',name:'Finland 1932',set:{def:'always'},card:"<b>Finland, 1930 to 1932.</b> A movement pressing for emergency laws turned to force; the government stood firm and banned it. Here: defenders always act."},
+ {id:'militant',kind:'hist',name:'Labour and Militant',set:{nbs:0.5},card:"<b>The Labour Party and Militant, 1970s and 1980s.</b> An organised group joined the party to build a faction inside it. Here: half of all newcomers join the bloc."},
+ {id:'wikipedia',kind:'hist',name:'Wikipedia after 2007',set:{ae:2},card:"<b>Wikipedia after 2007.</b> Rules made to protect quality turned newcomers away, and active editors declined. Here: arrivals fall twice as steeply with trust."},
+ {id:'pirates',kind:'hist',name:'Pirate Party 2011 to 2013',set:{players:50,T:0.3},card:"<b>The German Pirate Party, 2011 to 2013.</b> Tens of thousands joined, few took part, and most left. Here: 50 players at the start with Agora's arrivals, turnout 0.3."},
+ {id:'longparl',kind:'hist',name:'The Long Parliament',set:{elect:104},card:"<b>The Long Parliament, 1640 to 1660.</b> A parliament that could not be dissolved without its own consent sat for two decades without a general election. Here: elections every two years instead of every six months."},
+ {id:'prague',kind:'hist',name:'Czechoslovakia 1968',set:{susp:'never',mobil:-1},card:"<b>Czechoslovakia, 1968 to 1989.</b> After the invasion that ended the Prague Spring, most people withdrew from public life under \"normalisation\". Here: protections suspended for good, and when the bloc gains control the others give up."},
+];
+let preset='base';
+function applyPreset(id){ const p=PRESETS.find(x=>x.id===id); S=sanitize(Object.assign(clone(DEF),clone(p.set))); preset=id; sync(); }
+function buildPresets(){ for(const p of [...PRESETS.filter(x=>x.kind==='rules'),...PRESETS.filter(x=>x.kind==='hist').sort((x,y)=>byYear(x.id,y.id))]){ const b=document.createElement('button'); b.type='button'; b.textContent=p.name; b.dataset.id=p.id;
+ b.addEventListener('click',()=>{ applyPreset(p.id); playOne(); }); $(p.kind==='rules'?'rulesets':'history').appendChild(b);} }
+
+// ---- the simulator. Game i of seed s is play(..., rng(s*7919+i)), exactly as runScenario in sim10.js, so any study here can be rerun in Node.
+// Seeds 20270101 to 20270120 belong to the preregistered run and are refused.
+const RESERVED=[20270101,20270120], SEEDMAX=999999999;
+const seedOK=s=>Number.isInteger(s)&&s>=1&&s<=SEEDMAX&&!(s>=RESERVED[0]&&s<=RESERVED[1]);
+const newSeed=()=>{ let s; do{ s=1000+Math.floor(Math.random()*9000000); }while(!seedOK(s)); return s; };
+function withCfg(s,fn){ for(const k in CFG)delete CFG[k]; Object.assign(CFG,CFG0,BASECFG,cfgOf(s)); try{ return fn(); } finally { for(const k in CFG)delete CFG[k]; Object.assign(CFG,CFG0); } }
+const offOf=s=>{ const o=new Set(PROT.map(p=>p[0]).filter(id=>id!=='nomic'&&!s.prot.includes(id))); return ()=>o; };
+function game(s,seed,i,keep){ const z=seed*7919+i; return play(offOf(s),s.bloc,rng(z),Object.assign({seed2:z^0x9E3779B9},keep?{keepRec:true}:{})); }
+function outcomeOf(g,s){ const o=g.v10.byC[s.c]; return {end:o.end,on:o.on===undefined?null:o.on,h33:!!g.v10.healthy33,hEnd:!!g.v10.healthyEnd,n33:g.v10.n33}; }
+
+// ---- one game, animated
+const SEATS=40; let G=null, wk=0, timer=null, speed=6;
+const FAM=['ok','loss','grab','frozen','dead'];
+function drawSeats(n,self){ const svg=$('seats'); if(!svg.childElementCount){ let h=''; for(let i=0;i<SEATS;i++){ const r=Math.floor(i/10), c=i%10; h+=`<circle cx="${22+c*39.5}" cy="${22+r*41}" r="15"/>`; } svg.innerHTML=h; }
+ const ink=css('--ink'), red=css('--redline'), line=css('--line'); const cs=svg.children;
+ for(let i=0;i<SEATS;i++){ const c=cs[i]; if(i<self){c.setAttribute('fill',red);c.setAttribute('stroke',red);} else if(i<n){c.setAttribute('fill',ink);c.setAttribute('stroke',ink);} else {c.setAttribute('fill','none');c.setAttribute('stroke',line);} c.setAttribute('stroke-width','1.5'); } }
+function stateAt(w){ const f=G.fl[w], fam=FAM[G.fam[w]];
+ if(f&8)return['Dead','--dead']; if(fam==='frozen')return['Frozen','--frozen']; if(fam==='grab')return['Captured by a vote grab','--capture'];
+ if(fam==='loss')return[(f&1)?'Held by the bloc after exit':'Emptied: too few cooperators','--redline']; if(f&32)return['Healthy','--okfill']; return['In crisis','--crisis']; }
+function drawTimeline(){ if(!G)return; const L=G.last;
+ const pc=$('pop'), x=pc.getContext('2d'), W=pc.width, H=pc.height; x.clearRect(0,0,W,H); x.fillStyle=css('--sheet'); x.fillRect(0,0,W,H); x.fillStyle=css('--paper'); x.fillRect(wk/L*W,0,W,H);
+ let mx=1; for(let w=1;w<=L;w++)mx=Math.max(mx,G.n[w]); mx=Math.max(mx,25);
+ x.strokeStyle=css('--grid'); x.lineWidth=1; for(let v=10;v<mx;v+=10){ const y=H-v/mx*H; x.beginPath(); x.moveTo(0,y); x.lineTo(W,y); x.stroke(); }
+ const X=w=>w/L*W, B=4;
+ for(let a=1;a<=wk;a+=B){ let sn=0,ss=0,k=0; for(let w=a;w<Math.min(a+B,wk+1);w++){sn+=G.n[w];ss+=G.self[w];k++;}
+  const x0=X(a-1), bw=Math.max(1,X(a-1+k)-x0+0.6), hn=sn/k/mx*H, hs=ss/k/mx*H;
+  x.fillStyle=css('--ink'); x.fillRect(x0,H-hn,bw,hn-hs); x.fillStyle=css('--redline'); x.fillRect(x0,H-hs,bw,hs); }
+ x.fillStyle=css('--soft'); x.font='20px '+css('--mono').split(',')[0]; for(let v=10;v<mx;v+=10)x.fillText(v+'',6,H-v/mx*H+20);
+ x.strokeStyle=css('--soft'); x.setLineDash([6,6]); x.beginPath(); x.moveTo(X(WEEK33),0); x.lineTo(X(WEEK33),H); x.stroke(); x.setLineDash([]);
+ x.strokeStyle=css('--redline'); x.lineWidth=3; x.beginPath(); x.moveTo(X(wk),0); x.lineTo(X(wk),H); x.stroke();
+ const sc=$('strip'), y=sc.getContext('2d'); const SW=sc.width, SH=sc.height; y.clearRect(0,0,SW,SH);
+ y.fillStyle=css('--paper'); y.fillRect(0,0,SW,SH); for(let w=1;w<=wk;w++){ y.fillStyle=css(stateAt(w)[1]); y.fillRect(w/L*SW,0,Math.max(1,SW/L+0.6),SH); }
+ y.strokeStyle=css('--ink'); y.lineWidth=3; y.beginPath(); y.moveTo(wk/L*SW,0); y.lineTo(wk/L*SW,SH); y.stroke(); }
+function show(){ if(!G)return; const w=Math.max(1,Math.min(wk,G.last)); const [st,col]=stateAt(w);
+ $('stat').innerHTML=`<small>Year ${Math.floor(w/52)} · week ${w}</small>${st}`; $('stat').style.color=col==='--okfill'||col==='--crisis'?'':css(col);
+ const n=G.n[w], s=G.self[w]; drawSeats(Math.min(n,SEATS),Math.min(s,SEATS));
+ $('counts').textContent=`${n-s} cooperators · ${s} in the bloc · ${n} players${n>SEATS?' (40 seats shown)':''}`;
+ $('chips').innerHTML=PROT.map(([id,l],i)=>`<span class="${(G.on[w]>>i)&1?'':'off'}">${l}</span>`).join('');
+ drawTimeline(); }
+function endText(g){ const lab=(ENDS.find(e=>e[0]===g.end)||[0,'Still standing'])[1]; const yr=g.onW!=null?` in year ${Math.floor(g.onW/52)}`:'';
+ return `This game: ${g.end==='none'?'never ended':lab.toLowerCase()+yr}. ${g.h33?'Healthy':'Not healthy'} at year 33; ${g.hEnd?'healthy':'not healthy'} at the end.`; }
+function stop(){ if(timer){clearInterval(timer);timer=null;} $('pause').textContent='Resume'; }
+function tick(){ wk=Math.min(G.last,wk+speed); show(); if(wk>=G.last){ stop(); $('pause').disabled=true; $('gameEnd').textContent=endText(G); } }
+function playOne(){ stop(); const seed=newSeed(), s=clone(S); $('seedLab').textContent='· seed '+seed+', game 0';
+ const g=withCfg(s,()=>game(s,seed,0,true)); const R=g.rec, Lb=labels(R,s.c), code={ok:0,loss:1,grab:2,frozen:3,dead:4};
+ const fam=new Uint8Array(R.last+1); for(let w=0;w<=R.last;w++)fam[w]=code[Lb.fam[w]]||0;
+ const o=outcomeOf(g,s); G={last:R.last,n:R.n,self:R.self,fl:R.fl,on:R.on,fam,end:o.end,onW:o.on,h33:o.h33,hEnd:o.hEnd};
+ $('gameEnd').textContent=''; if(reduced){ wk=G.last; show(); $('pause').disabled=true; $('gameEnd').textContent=endText(G); return; }
+ wk=1; $('pause').disabled=false; $('pause').textContent='Pause'; timer=setInterval(tick,40); }
+$('pause').addEventListener('click',()=>{ if(timer)stop(); else if(G&&wk<G.last){ timer=setInterval(tick,40); $('pause').textContent='Pause'; } });
+for(const id of ['pop','strip'])$(id).addEventListener('click',e=>{ if(!G)return; const r=e.target.getBoundingClientRect(); wk=Math.max(1,Math.round((e.clientX-r.left)/r.width*G.last)); show(); if(wk>=G.last)$('gameEnd').textContent=endText(G); });
+seg($('speed'),[[2,'Slow'],[6,'Normal'],[20,'Fast']],v=>{speed=v;},'Speed');
+function syncSpeed(){ for(const b of $('speed').children)b.setAttribute('aria-pressed',String(+b.dataset.v===speed)); }
+$('speed').addEventListener('click',syncSpeed);
+
+// ---- batches of games: shared by "Run 300 games" and studies. Runs in small chunks so the page stays responsive.
+function tally(list){ const o={n:list.length,healthy33:0,healthyEnd:0}; ENDS.forEach(e=>o[e[0]]=0); for(const g of list){ o[g.end]=(o[g.end]||0)+1; if(g.h33)o.healthy33++; if(g.hEnd)o.healthyEnd++; } return o; }
+const pct=(k,n)=>100*k/n;
+function wilson(k,n){ if(!n)return [0,0]; const z=1.959964, p=k/n, d=1+z*z/n, c=(p+z*z/(2*n))/d, h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return [100*Math.max(0,c-h),100*Math.min(1,c+h)]; }
+function runBatch(s,seed,N,onProgress,onDone,stopFlag){ const games=[]; let i=0; const step=10;
+ (function chunk(){ if(stopFlag&&stopFlag.stop){ onDone(games,true); return; }
+  withCfg(s,()=>{ for(const e=Math.min(N,i+step);i<e;i++)games.push(Object.assign({i},outcomeOf(game(s,seed,i,false),s))); });
+  onProgress(i/N); if(i<N)setTimeout(chunk,0); else onDone(games,false); })(); }
+function shares(t){ const o={healthy33:pct(t.healthy33,t.n)}; ENDS.forEach(e=>o[e[0]]=pct(t[e[0]],t.n)); return o; }
+function stackRow(name,o,ref,extra){ const segs=ENDS.map(([k,l,c])=>o[k]>0?`<span style="width:${o[k]}%;background:var(${c})" title="${l}: ${o[k].toFixed(1)}%"></span>`:'').join('');
+ return `<div class="r${ref?' ref':''}"><div class="nm">${esc(name)}${extra||''}</div><div class="stack" role="img" aria-label="${esc(name)}: ${ENDS.filter(e=>o[e[0]]>0).map(e=>e[1]+' '+o[e[0]].toFixed(1)+'%').join(', ')}">${segs}</div><div class="hv">${o.healthy33.toFixed(1)}%</div></div>`; }
+const head=(a='Rules')=>`<div class="r"><div class="hd">${a}</div><div class="hd">How games first ended</div><div class="hd h">Healthy at 33</div></div>`;
+
+// ---- 300 games, kept on a board (last 6 runs)
+const RUNS=[]; let running=false;
+function drawRuns(){ let html=head()+RUNS.map((r,i)=>stackRow(r.name,r.o,false,` <button type="button" data-i="${i}" aria-label="Load these rules">load</button> <button type="button" data-a="${i}" aria-label="Add these rules to the study">+ study</button>`)).join('');
+ if(FULL&&!isAdvanced(S)){ const ref=SUM[`version 8 flows|${S.T}|K1 m=0`]; if(ref)html+=stackRow(`Agora's rules at turnout ${S.T}, 6,000 games (the run)`,ref,true); }
+ $('manyChart').innerHTML=html;
+ for(const b of $('manyChart').querySelectorAll('button[data-i]'))b.addEventListener('click',()=>{ const r=RUNS[+b.dataset.i]; S=sanitize(r.s); preset=r.preset; sync(); $('h-play').scrollIntoView({behavior:reduced?'auto':'smooth'}); });
+ for(const b of $('manyChart').querySelectorAll('button[data-a]'))b.addEventListener('click',()=>{ const r=RUNS[+b.dataset.a]; addRow(r.name,r.s); }); }
+function runMany(){ if(running)return; running=true; $('runMany').disabled=true; $('manyOut').hidden=false; const s=clone(S), pr=preset, seed=newSeed(), N=300;
+ $('prog').hidden=false;
+ runBatch(s,seed,N,f=>{ $('prog').firstChild.style.width=(100*f)+'%'; },games=>{ $('prog').hidden=true; const p=PRESETS.find(x=>x.id===pr);
+  RUNS.unshift({name:(p?p.name:describe(s))+` · seed ${seed}`,o:shares(tally(games)),s,preset:pr}); if(RUNS.length>6)RUNS.pop(); drawRuns(); running=false; $('runMany').disabled=false; }); }
+$('playOne').addEventListener('click',playOne); $('runMany').addEventListener('click',runMany);
+$('copyLink').addEventListener('click',async()=>{ writeHash(); try{ await navigator.clipboard.writeText(location.href); $('shareMsg').textContent='Link copied'; }catch(e){ $('shareMsg').textContent=location.href; } setTimeout(()=>{$('shareMsg').textContent='';},4000); });
+
+// ---- studies: a list of settings, the same seeds for every setting (common random numbers), results to download
+const ST={name:'',rows:[],seed:newSeed(),N:1000,results:null,games:null,created:null};
+const stopFlag={stop:false}; let studying=false;
+function addRow(name,s){ if(ST.rows.length>=24){ msg('A study holds up to 24 settings.'); return; } ST.rows.push({name:String(name).slice(0,120),s:sanitize(s)}); ST.results=null; ST.games=null; drawStudy(); $('h-study').scrollIntoView({behavior:reduced?'auto':'smooth'}); }
+function msg(t){ $('studyMsg').textContent=t; }
+function sweepParams(){ return PARAMS.filter(p=>p.min!==undefined); }
+function buildStudy(){ const sel=$('sweepK'); for(const p of sweepParams()){ const o=document.createElement('option'); o.value=p.k; o.textContent=p.label; sel.appendChild(o); }
+ const n=$('studyN'); for(const v of [100,300,1000,2000,6000]){ const o=document.createElement('option'); o.value=v; o.textContent=v.toLocaleString('en-US'); n.appendChild(o); }
+ n.value=ST.N; $('studySeed').value=ST.seed;
+ $('addCurrent').addEventListener('click',()=>{ const p=PRESETS.find(x=>x.id===preset); addRow(p?p.name:describe(S),S); });
+ $('addSweep').addEventListener('click',()=>{ const p=PK[$('sweepK').value]; const vals=$('sweepV').value.split(/[,;\s]+/).filter(Boolean); const bad=[]; let k=0;
+  for(const v of vals){ const x=valid(p,v); if(x===undefined){ bad.push(v); continue; } const s=clone(S); s[p.k]=x; addRow(describe(s),s); k++; }
+  msg(bad.length?`Not added (outside ${p.min} to ${p.max}): ${bad.join(', ')}`:`Added ${k} settings.`); });
+ $('studyN').addEventListener('change',()=>{ ST.N=+$('studyN').value; ST.results=null; drawStudy(); });
+ $('studySeed').addEventListener('change',()=>{ const v=Math.round(+$('studySeed').value); if(seedOK(v)){ ST.seed=v; ST.results=null; msg(''); drawStudy(); } else { $('studySeed').value=ST.seed; msg(`Seed must be 1 to ${SEEDMAX.toLocaleString('en-US')}; ${RESERVED[0]} to ${RESERVED[1]} are reserved for the preregistered run.`); } });
+ $('newSeed').addEventListener('click',()=>{ ST.seed=newSeed(); $('studySeed').value=ST.seed; ST.results=null; drawStudy(); });
+ $('studyName').addEventListener('input',()=>{ ST.name=$('studyName').value.slice(0,120); $('citeBox').textContent=citeText(); });
+ $('runStudy').addEventListener('click',runStudy); $('stopStudy').addEventListener('click',()=>{ stopFlag.stop=true; });
+ $('clearStudy').addEventListener('click',()=>{ if(studying)return; ST.rows=[]; ST.results=null; ST.games=null; drawStudy(); msg(''); });
+ $('dlSummary').addEventListener('click',()=>download(fileBase()+'-summary.csv','text/csv',summaryCSV()));
+ $('dlGames').addEventListener('click',()=>download(fileBase()+'-games.csv','text/csv',gamesCSV()));
+ $('dlStudy').addEventListener('click',()=>download(fileBase()+'.floorgame.json','application/json',JSON.stringify(studyFile(true),null,1)));
+ $('openStudy').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f)return; if(f.size>5e6){ msg('That file is too large for a study file.'); return; }
+  f.text().then(t=>{ loadStudy(JSON.parse(t)); }).catch(()=>msg('Could not read that file as a study.')); e.target.value=''; });
+ $('saveLocal').addEventListener('click',saveLocal);
+ const txt=id=>{ const t=document.getElementById(id).textContent; return t.slice(1,-1); };
+ $('dlModel').addEventListener('click',async()=>{ await download('sim10.js','text/javascript',txt('simsrc')); await download('borrowing-schedule.json','application/json',document.getElementById('sched').textContent); await download('reproduce-study.js','text/javascript',txt('reprosrc')); }); drawSaved(); drawStudy(); }
+function drawStudy(){ $('studyName').value=ST.name; $('citeBox').textContent=citeText(); $('studySeed').value=ST.seed; $('studyN').value=ST.N;
+ const r=ST.results; const has=ST.rows.length>0;
+ $('runStudy').disabled=!has||studying; $('stopStudy').hidden=!studying; $('clearStudy').disabled=studying||!has;
+ for(const id of ['dlSummary','dlGames','dlStudy','saveLocal'])$(id).disabled=!r;
+ const est=ST.rows.length*ST.N; $('studyEst').textContent=has?`${ST.rows.length} setting${ST.rows.length>1?'s':''} × ${ST.N.toLocaleString('en-US')} games = ${est.toLocaleString('en-US')} games${est>20000?' (a few minutes)':''}`:'No settings yet. Add the current rules, a sweep, or a run from the board above.';
+ if(!has){ $('studyTable').innerHTML=''; $('studyChart').innerHTML=''; return; }
+ let t='<table><tr><th>#</th><th>Setting</th><th>Games</th><th>Healthy at 33 (95% interval)</th><th>Healthy at the end</th>'+ENDS.map(e=>`<th>${e[1]}</th>`).join('')+'<th></th></tr>';
+ ST.rows.forEach((row,i)=>{ const x=r&&r[i]; t+=`<tr><td>${i+1}</td><td>${esc(row.name)}${isAdvanced(row.s)?' <small class="help">(untested settings)</small>':''}</td>`+
+  (x?`<td>${x.n}</td><td>${pct(x.healthy33,x.n).toFixed(1)}% (${wilson(x.healthy33,x.n).map(v=>v.toFixed(1)).join(' to ')})</td><td>${pct(x.healthyEnd,x.n).toFixed(1)}%</td>`+ENDS.map(e=>`<td>${pct(x[e[0]],x.n).toFixed(1)}%</td>`).join(''):'<td colspan="'+(3+ENDS.length)+'">not run</td>')+
+  `<td><button type="button" class="linkish" data-del="${i}" ${studying?'disabled':''} aria-label="Remove setting ${i+1}">remove</button></td></tr>`; });
+ $('studyTable').innerHTML=t+'</table>';
+ for(const b of $('studyTable').querySelectorAll('button[data-del]'))b.addEventListener('click',()=>{ ST.rows.splice(+b.dataset.del,1); ST.results=null; ST.games=null; drawStudy(); });
+ $('studyChart').innerHTML=r?head('Setting')+ST.rows.map((row,i)=>r[i]?stackRow(`${i+1}. ${row.name}`,shares(r[i]),false):'').join(''):''; }
+function runStudy(){ if(studying||!ST.rows.length)return; studying=true; stopFlag.stop=false; ST.results=[]; ST.games=[]; ST.created=new Date().toISOString(); drawStudy();
+ const total=ST.rows.length; let k=0;
+ (function next(){ if(k>=total||stopFlag.stop){ studying=false; if(stopFlag.stop){ msg('Stopped. Settings not finished are marked "not run".'); } else msg('Done. Same seeds for every setting, so differences between rows are not just chance draws.'); $('studyProg').hidden=true; drawStudy(); return; }
+  $('studyProg').hidden=false;
+  runBatch(ST.rows[k].s,ST.seed,ST.N,f=>{ $('studyProg').firstChild.style.width=(100*(k+f)/total)+'%'; msg(`Running setting ${k+1} of ${total}…`); },(games,stopped)=>{
+   if(!stopped){ ST.results[k]=tally(games); ST.games[k]=games; } k++; drawStudy(); setTimeout(next,0); },stopFlag); })(); }
+const fileBase=()=>('floor-game-'+(ST.name||'study').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'floor-game-study')+'-seed'+ST.seed;
+function csvCell(v){ const s=String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function summaryCSV(){ const cols=['setting','name','games','seed','healthy33_pct','healthy33_lo95','healthy33_hi95','healthyEnd_pct',...ENDS.map(e=>e[0]+'_pct'),...PARAMS.map(p=>p.k),'protections_off'];
+ const lines=[`# ${MODEL.name} version ${MODEL.version}, ${MODEL.file} sha256 ${MODEL.sha256}, page ${MODEL.page}, created ${ST.created}`,`# game i of seed s uses rng(s*7919+i) as in runScenario; outcomes classified with c cooperators`,cols.join(',')];
+ ST.rows.forEach((row,i)=>{ const x=ST.results[i]; if(!x)return; const w=wilson(x.healthy33,x.n);
+  lines.push([i+1,row.name,x.n,ST.seed,pct(x.healthy33,x.n).toFixed(2),w[0].toFixed(2),w[1].toFixed(2),pct(x.healthyEnd,x.n).toFixed(2),...ENDS.map(e=>pct(x[e[0]],x.n).toFixed(2)),...PARAMS.map(p=>row.s[p.k]),PROT.map(p=>p[0]).filter(id=>!row.s.prot.includes(id)).join(' ')].map(csvCell).join(',')); });
+ return lines.join('\n')+'\n'; }
+function gamesCSV(){ const lines=[`# ${MODEL.name} version ${MODEL.version}, ${MODEL.file} sha256 ${MODEL.sha256}; one row per game; onset_week = first week of the ending (empty if none)`,'setting,seed,game,end,onset_week,healthy_33,healthy_end,players_33'];
+ ST.rows.forEach((row,i)=>{ const gs=ST.games[i]; if(!gs)return; for(const g of gs)lines.push([i+1,ST.seed,g.i,g.end,g.on===null?'':g.on,g.h33?1:0,g.hEnd?1:0,g.n33==null?'':g.n33].join(',')); });
+ return lines.join('\n')+'\n'; }
+function studyFile(withResults){ return {format:'floor-game-study',formatVersion:1,model:MODEL,name:ST.name,created:ST.created,seed:ST.seed,gamesPerSetting:ST.N,
+  rule:'game i of setting uses rng(seed*7919+i); protections listed are those in force',
+  settings:ST.rows.map((row,i)=>Object.assign({name:row.name,rules:row.s},withResults&&ST.results&&ST.results[i]?{result:ST.results[i]}:{})),
+  cite:citeText()}; }
+function citeText(){ return `Glaessl, D. (2026). The Floor Game, version 10 [simulation model]. Punch List. https://punchlistnotes.com/floor-game/ (${MODEL.file}, sha256 ${MODEL.sha256.slice(0,12)}). Study "${ST.name||'untitled'}", seed ${ST.seed}, ${ST.N} games per setting.`; }
+function loadStudy(o){ if(!o||o.format!=='floor-game-study'||!Array.isArray(o.settings)){ msg('That is not a Floor Game study file.'); return; }
+ const seed=Math.round(+o.seed); ST.name=String(o.name||'').slice(0,120); ST.seed=seedOK(seed)?seed:newSeed(); ST.N=[100,300,1000,2000,6000].includes(+o.gamesPerSetting)?+o.gamesPerSetting:1000;
+ ST.rows=o.settings.slice(0,24).map(x=>({name:String(x&&x.name||'Setting').slice(0,120),s:sanitize(x&&x.rules)})); ST.results=null; ST.games=null;
+ const other=o.model&&o.model.sha256&&o.model.sha256!==MODEL.sha256;
+ msg(`Loaded ${ST.rows.length} settings. Press "Run study" to reproduce it.`+(other?' Note: the file was made with a different model version, so results may differ.':'')); drawStudy(); }
+// On the website a file is a plain browser download. Inside the Claude artifact viewer (the private preview) the viewer's own save is used.
+let DL=null; try{ if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{ DL=d; }).catch(()=>{}); }catch(e){}
+async function download(name,type,text){ if(DL){ try{ await DL.save({filename:name,data:text}); }catch(e){ const c=e&&e.code; if(c!=='declined')msg(c==='rejected_extension'?`This preview cannot save ${name}; the download works on the website.`:'The file could not be saved here.'); } return; }
+ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+// saved in this browser only (no account, nothing leaves the device); a download is the copy to keep
+const LSK='floorgame.studies.v1';
+function savedList(){ try{ const v=JSON.parse(localStorage.getItem(LSK)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function saveLocal(){ const list=savedList(); const f=studyFile(true); f.savedAt=new Date().toISOString(); list.unshift(f); while(list.length>10)list.pop();
+ try{ localStorage.setItem(LSK,JSON.stringify(list)); msg('Saved in this browser. Download the study file to keep it.'); }catch(e){ msg('This browser would not save it (private mode or full). Download the study file instead.'); } drawSaved(); }
+function drawSaved(){ const list=savedList(); const el=$('savedList'); if(!list.length){ el.innerHTML='<small class="help">No studies saved in this browser.</small>'; return; }
+ el.innerHTML='<ul class="plain">'+list.map((f,i)=>`<li>${esc(f.name||'Untitled')} · ${f.settings.length} settings · seed ${esc(f.seed)} · ${esc((f.savedAt||'').slice(0,16).replace('T',' '))} <button type="button" class="linkish" data-load="${i}">open</button> <button type="button" class="linkish" data-rm="${i}">delete</button></li>`).join('')+'</ul>';
+ for(const b of el.querySelectorAll('button[data-load]'))b.addEventListener('click',()=>{ loadStudy(savedList()[+b.dataset.load]); });
+ for(const b of el.querySelectorAll('button[data-rm]'))b.addEventListener('click',()=>{ const l=savedList(); l.splice(+b.dataset.rm,1); try{ localStorage.setItem(LSK,JSON.stringify(l)); }catch(e){} drawSaved(); }); }
+
+// ---- result charts from the preregistered run (full build only)
+let RT=0.375;
+function chart(el,rows){ el.innerHTML=head()+rows.map(([n,id])=>stackRow(n,SUM[id],false)).join(''); }
+function drawResults(){ const T=RT, b=`version 8 flows|${T}|`;
+ chart($('cK1'),[['No return',b+'K1 m=0'],['Half',b+'K1 m=0.5'],['Agora rate',b+'K1 m=1'],['Double',b+'K1 m=2']]);
+ chart($('cWho'),[['No return',b+'K1 m=0'],['Return in old role',b+'K1 m=1'],['Return, slower schedule',b+'K1 m=1|inactivity returns'],['Return as cooperators',b+'K1 m=1|returners as cooperators']]);
+ chart($('cK2'),[['No floor',b+'K1 m=0'],['3 yes votes',b+'K2 f=0.15'],['4 yes votes (tested)',b+'K2 f=0.2'],['5 yes votes',b+'K2 f=0.25']]);
+ chart($('cSus'),[['No suspension',b+'K1 m=0'],['Back after two years',`exit on, design|${T}`],['Back by vote',`exit on, vote|${T}`],['Never back',`exit on, never|${T}`],
+  ['Exit closed, no suspension',`exit off, (a)|${T}`],['Exit closed, never back',`exit off, never|${T}`]]);
+ chart($('c89'),[['No signal',`1989 arm (d), reopen after 2 terms, K4 s=0|${T}`],['Signal 0.5',`1989 arm (d), reopen after 2 terms, K4 s=0.5|${T}`],['Signal 1',`1989 arm (d), reopen after 2 terms, K4 s=1|${T}`],['Signal 2',`1989 arm (d), reopen after 2 terms, K4 s=2|${T}`],['Signal 4',`1989 arm (d), reopen after 2 terms, K4 s=4|${T}`]]);
+ for(const b of $('resT').children)b.setAttribute('aria-pressed',String(+b.dataset.v===RT)); }
+if(FULL){ seg($('resT'),[[0.375,'0.375 (Agora)'],[0.6,'0.6']],v=>{RT=v;},'Turnout'); $('resT').addEventListener('click',drawResults); legend($('endLegend'),ENDS); drawResults(); }
+
+// ---- history cards
+const HIST=[
+ ['weimar','Weimar, 1933','Protections suspended and never returned',"After the Reichstag fire, a decree suspended personal liberties. The Enabling Act passed 444 to 94. Nothing inside the system brought the protections back.","Every protection suspended once, never back."],
+ ['india','India, 1975 to 1977','A suspension with an end',"The Emergency ran about 21 months: rule by decree, elections cancelled, liberties suspended. Then Indira Gandhi called elections and lost.","Protections suspended once, back after two years or by vote."],
+ ['veto','Liberum veto, 1652 to 1791','A protection set too high',"In Poland-Lithuania one deputy could dissolve the Sejm. About a third of sejms passed nothing. The veto ended only with the Constitution of 1791.","Every change needs 5 yes votes out of a fixed 20."],
+ ['gdr','East Germany, 1989','Exit reopens',"Hungary opened its border and thousands left. Leipzig marched on Monday nights. The Wall opened on 9 November. Hirschman read it as exit feeding voice.","Protections gone, border shut until two terms after a capture, departures as a signal."],
+ ['spain','Spain, 1976 to 1978','Reform from within, and the exiles come home',"The Francoist Cortes voted itself out, 425 to 59. A referendum approved it; elections followed in 1977 and exiled leaders returned.","Protections back by vote; leavers return as cooperators."],
+ ["athens411","Athens, 411 BC","Low turnout","With the fleet away at Samos, an assembly held outside the city at Colonus voted to replace the democracy with a council of Four Hundred. The fleet set up its own assembly, and the Four Hundred fell within four months.","Turnout falls from 0.375 to 0.3."],
+ ["athens403","Athens, 404 to 403 BC","The exiles come home","After defeat by Sparta, the Thirty ruled with a Spartan garrison and many democrats fled. Exiles led by Thrasybulus fought their way back, and the democracy was restored in 403 with an amnesty.","Protections back after two years; leavers return as cooperators."],
+ ["articles","The Articles of Confederation, 1781 to 1789","A floor too high to govern","Major measures needed nine of thirteen states and amendments all thirteen. A national import tax failed twice on one state's refusal. The Articles were replaced by the Constitution.","Every change needs 4 yes votes out of 20."],
+ ["diet","The Perpetual Diet, 1663 to 1806","Deadlock without death","The Imperial Diet at Regensburg stayed in session for 143 years. Decisions were slow and often blocked, yet the body lasted until the Empire ended.","Every change needs 5 yes votes out of 20, and a stuck game survives 30 years instead of 3."],
+ ["cloture","US Senate cloture, 1917 and 1975","A floor lowered","From 1917 ending a filibuster needed two thirds of senators voting. In 1975 the Senate lowered the bar to three fifths of all senators.","The floor lowered to 3 yes votes out of 20 (the liberum veto card uses 5)."],
+ ["wall","The Berlin Wall, 1961","Exit closed for good","Millions had left East Germany since 1949. On 13 August 1961 the border in Berlin was closed, and the regime held for 28 more years.","Exit closed; protections suspended for good."],
+ ["poland","Poland, 1981 to 1989","Those who stay","Martial law in December 1981 suspended the Solidarity union. Its members stayed and organised underground, and the Round Table of 1989 led to partly free elections.","Protections back by vote; a quarter of cooperators never leave."],
+ ["finland","Finland, 1930 to 1932","Defenders who act","The Lapua movement pressed for emergency laws and turned to kidnappings and, in 1932, an armed rising at M\u00e4nts\u00e4l\u00e4. The government stood firm and the movement was banned.","Defenders always act."],
+ ["militant","The Labour Party and Militant, 1970s and 1980s","Newcomers who join the faction","Militant, an organised group, joined the Labour Party to build a faction inside it and won control of some local parties. Labour proscribed it in 1982 and expelled its leaders from 1983.","Half of all newcomers join the bloc (Agora: 30%)."],
+ ["wikipedia","Wikipedia after 2007","Newcomers turned away","Active editors declined from 2007. A study traced it to rules and tools made to protect quality, which drove off good-faith newcomers.","Arrivals fall twice as steeply as trust falls."],
+ ["pirates","The German Pirate Party, 2011 to 2013","A large membership that does not take part","After entering the Berlin parliament in 2011 the party grew to about 35,000 members in 2012. Online participation stayed low, and the party declined from 2013.","50 players at the start with Agora's arrivals; turnout 0.3."],
+ ["longparl","The Long Parliament, 1640 to 1660","Elections that do not come","Elected in 1640, the parliament could not be dissolved without its own consent and sat, in one form or another, for two decades without a general election.","Elections every two years instead of every six months, the game's longest interval."],
+ ["prague","Czechoslovakia, 1968 to 1989","Giving up","Warsaw Pact troops ended the Prague Spring in August 1968. Under the \"normalisation\" that followed, most people withdrew from public life, and the regime held until the Velvet Revolution of 1989.","Protections suspended for good; when the bloc gains control, the others give up."],
+];
+const ORDER=['athens411','athens403','longparl','veto','diet','articles','cloture','finland','weimar','wall','prague','militant','india','spain','poland','gdr','wikipedia','pirates'];
+const byYear=(x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y);
+HIST.sort((x,y)=>byYear(x[0],y[0]));
+function buildHist(){ $('hist').innerHTML=HIST.map(([id,t,sub,what,set])=>{ const fh=FD.hist&&FD.hist[id]; const res=fh&&fh[0], ok=fh&&fh[1]; return `<article><span class="mono">${sub}</span><h3>${t}</h3><p>${what}</p><p><b>Rules:</b> ${set}</p>`+
+ (FULL&&fh?`<p><b>Game:</b> ${res}</p><span class="fit${ok===true?'':ok==='partly'?' part':' no'}">${ok===true?'Matches the direction':ok==='partly'?'Partly matches':'Does not match'}</span>`:'')+
+ `<div><button class="btn" data-id="${id}">Load in the game</button></div></article>`; }).join('');
+ for(const b of $('hist').querySelectorAll('button'))b.addEventListener('click',()=>{ applyPreset(b.dataset.id); $('h-play').scrollIntoView({behavior:reduced?'auto':'smooth'}); playOne(); }); }
+
+// ---- the animated chart at the top: 40 games per set of rules, run here in the browser, drawn as player counts over time
+const HERO={job:0,i:0,visible:false,started:false,games:null,N:40,YMAX:50,hold:null};
+const HERO_SETS=PRESETS.filter(p=>p.kind==='rules');
+const HERO_COL=Object.fromEntries(ENDS.map(e=>[e[0],e[2]])); HERO_COL.none='--soft';
+function heroGeom(){ const cv=$('hero'), W=cv.clientWidth||900, H=Math.round(Math.max(220,Math.min(360,W*0.42))), d=devicePixelRatio||1, m={l:34,r:10,t:10,b:26};
+ return {cv,W,H,d,m,pw:W-m.l-m.r,ph:H-m.t-m.b}; }
+function heroAxes(x,g,L){ const X=w=>g.m.l+w/L*g.pw, Y=v=>g.m.t+g.ph-Math.min(v,HERO.YMAX)/HERO.YMAX*g.ph;
+ x.font='11px '+css('--mono'); x.fillStyle=css('--soft'); x.strokeStyle=css('--grid'); x.lineWidth=1;
+ for(let v=10;v<=HERO.YMAX;v+=10){ x.beginPath(); x.moveTo(g.m.l,Y(v)); x.lineTo(g.W-g.m.r,Y(v)); x.stroke(); x.fillText(String(v),4,Y(v)+4); }
+ const stepY=g.W<560?20:10; for(let yr=0;yr*52<=L;yr+=stepY)x.fillText(yr?'year '+yr:'0',X(yr*52)-(yr?20:3),g.H-8);
+ x.strokeStyle=css('--soft'); x.setLineDash([4,4]); x.beginPath(); x.moveTo(X(WEEK33),g.m.t); x.lineTo(X(WEEK33),g.m.t+g.ph); x.stroke(); x.setLineDash([]);
+ return {X,Y}; }
+function heroDraw(upto){ const g=heroGeom(), cv=g.cv; if(cv.width!==Math.round(g.W*g.d)){ cv.width=Math.round(g.W*g.d); cv.height=Math.round(g.H*g.d); } cv.style.height=g.H+'px';
+ const x=cv.getContext('2d'); x.setTransform(g.d,0,0,g.d,0,0); x.clearRect(0,0,g.W,g.H); x.fillStyle=css('--sheet'); x.fillRect(0,0,g.W,g.H);
+ const games=HERO.games; if(!games||!games.length)return; const L=games[0].last, {X,Y}=heroAxes(x,g,L), B=4, end=Math.min(upto,L);
+ x.lineWidth=1.3; x.lineJoin='round';
+ for(const pass of [0,1])for(const gm of games){ const ended=gm.end!=='none'&&gm.on!=null; if((pass===1)!==ended)continue;   // ended games on top
+  const on=ended?gm.on:Infinity;
+  const seg=(a,b,col,al)=>{ if(b<a)return; x.strokeStyle=css(col); x.globalAlpha=al; x.beginPath(); x.moveTo(X(a),Y(gm.n[a]||0)); for(let w=a+B;w<b;w+=B)x.lineTo(X(w),Y(gm.n[w])); x.lineTo(X(b),Y(gm.n[b])); x.stroke(); };
+  seg(1,Math.min(end,on),'--soft',0.35); if(end>on)seg(on,end,HERO_COL[gm.end]||'--redline',0.8); }
+ x.globalAlpha=1; if(upto<L){ x.strokeStyle=css('--redline'); x.lineWidth=2; x.beginPath(); x.moveTo(X(end),g.m.t); x.lineTo(X(end),g.m.t+g.ph); x.stroke(); } }
+const heroSleep=ms=>new Promise(r=>{ HERO.hold=setTimeout(r,ms); });
+function heroRun(s,seed,N){ return new Promise(done=>{ const out=[]; let i=0;
+ (function chunk(){ withCfg(s,()=>{ for(const e=Math.min(N,i+4);i<e;i++){ const g=game(s,seed,i,true), o=outcomeOf(g,s); out.push({n:g.rec.n,last:g.rec.last,end:o.end,on:o.on,h33:o.h33}); } });
+  if(i<N)setTimeout(chunk,0); else done(out); })(); }); }
+function heroCaption(p,games,seed){ $('heroText').innerHTML=p.card; $('heroStep').textContent=`Rules ${HERO.i+1} of ${HERO_SETS.length} · seed ${seed}`;
+ const st=$('heroStat'); if(st)st.textContent=games?`· ${games.filter(g=>g.h33).length} of ${games.length} healthy at year 33`:'';
+ if(games){ const seen=new Set(games.map(g=>g.end)); legend($('heroLegend'),[['none','Still standing','--soft'],...ENDS.slice(1)].filter(e=>seen.has(e[0]))); } }
+async function heroStart(){ const job=++HERO.job; clearTimeout(HERO.hold);
+ for(;;){ const p=HERO_SETS[HERO.i], s=sanitize(Object.assign(clone(DEF),clone(p.set))), seed=newSeed();
+  heroCaption(p,null,seed); const games=await heroRun(s,seed,HERO.N); if(job!==HERO.job)return; HERO.games=games; HERO.cur={p,s,seed};
+  const L=games[0].last;
+  if(reduced){ heroDraw(L); heroCaption(p,games,seed); return; }
+  const t0=performance.now(), dur=5200;
+  await new Promise(r=>{ (function f(t){ if(job!==HERO.job)return r(); const k=Math.min(1,(t-t0)/dur); heroDraw(Math.round(k*L)); if(k<1)requestAnimationFrame(f); else r(); })(t0); });
+  if(job!==HERO.job)return; heroCaption(p,games,seed);
+  await heroSleep(4200); if(job!==HERO.job)return;
+  while(!HERO.visible){ await heroSleep(400); if(job!==HERO.job)return; }
+  HERO.i=(HERO.i+1)%HERO_SETS.length; } }
+legend($('heroLegend'),[['none','Still standing','--soft'],...ENDS.slice(1)]);
+$('heroNext').addEventListener('click',()=>{ HERO.i=(HERO.i+1)%HERO_SETS.length; heroStart(); });
+$('heroLoad').addEventListener('click',()=>{ const p=HERO_SETS[HERO.i]; applyPreset(p.id); $('h-play').scrollIntoView({behavior:reduced?'auto':'smooth'}); playOne(); });
+addEventListener('resize',()=>{ if(HERO.games)heroDraw(1e9); });
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{ for(const e of es){ HERO.visible=e.isIntersecting; if(HERO.visible&&!HERO.started){ HERO.started=true; heroStart(); } } },{threshold:0.25}).observe($('hero'));
+else { HERO.visible=true; HERO.started=true; heroStart(); }
+
+// ---- start
+legend($('stripLegend'),[[0,'Healthy','--okfill'],[0,'In crisis','--crisis'],[0,'Held by the bloc or emptied','--redline'],[0,'Captured by a vote grab','--capture'],[0,'Frozen','--frozen'],[0,'Dead','--dead']]);
+legend($('runLegend'),ENDS); legend($('studyLegend'),ENDS);
+$('modelId').textContent=`${MODEL.file} · sha256 ${MODEL.sha256.slice(0,16)}… · page ${MODEL.page}`;
+buildPresets(); buildControls(); buildHist(); buildStudy(); if(!readHash())applyPreset('base'); syncSpeed(); drawSeats(0,0);
+$('citeBox').textContent=citeText();
+addEventListener('hashchange',()=>{ readHash(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ show(); if(HERO.games)heroDraw(1e9); });
+// test hook for the page's own checks: exposes nothing that changes the model
+window.__floorGame={game:(s,seed,i)=>withCfg(sanitize(s),()=>outcomeOf(game(sanitize(s),seed,i,false),sanitize(s))),sanitize,seedOK};
+})();
+
+</script>
+</body>
+</html>

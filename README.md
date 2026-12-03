@@ -1,0 +1,12 @@
+# punchlistnotes.com
+
+Static site for Punch List, served by GitHub Pages. Every page is a drawing sheet.
+
+| Path | Sheet | Source |
+|---|---|---|
+| `/` | 00 Cover | `index.html` |
+| `/issues/` | 01 Register (planned and published issues) | `issues/index.html` |
+| `/floor-game/` | X-03 The Floor Game | built in `field_notes/experiments/floor-game/v10/site` (`node build-site.js`, the **pre** build until paper 3's preprint, then the full build) |
+| any missing path | 404 | `404.html` |
+
+Shared styles: `assets/sheet.css`. The Floor Game page carries its own styles and code (MIT for code, CC BY 4.0 for text, see `floor-game/LICENSE`).
