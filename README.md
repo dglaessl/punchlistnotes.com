@@ -10,3 +10,5 @@ Static site for Punch List, served by GitHub Pages. Every page is a drawing shee
 | any missing path | 404 | `404.html` |
 
 Shared styles: `assets/sheet.css`. The Floor Game page carries its own styles and code (MIT for code, CC BY 4.0 for text, see `floor-game/LICENSE`).
+
+The newsletter itself is planned on Substack at **read.punchlistnotes.com** (Substack custom domain: a CNAME for `read` at INWX pointing to `target.substack-custom-domains.com`). The apex domain stays on GitHub Pages, so `CNAME` here does not change.
