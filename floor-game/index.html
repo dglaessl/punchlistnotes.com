@@ -24,7 +24,7 @@
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:1.0625rem; line-height:1.55;
   padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:clamp(16px,4vw,40px) }
-.sheet { max-width:1000px; margin:0 auto; background:var(--sheet); border:1.5px solid var(--ink); padding:clamp(18px,4vw,44px); display:grid; gap:clamp(30px,5vw,48px) }
+.sheet { max-width:1240px; margin:0 auto; background:var(--sheet); border:1.5px solid var(--ink); padding:clamp(18px,4vw,44px); display:grid; gap:clamp(30px,5vw,48px) }
 .sheet > * { min-width:0 }
 .mono { font-family:var(--mono); font-size:.72rem; letter-spacing:.11em; text-transform:uppercase; color:var(--soft) }
 h1 { font-family:var(--display); font-weight:800; font-stretch:68%; font-size:clamp(2.6rem,9vw,5rem); line-height:.9; text-transform:uppercase; margin:.3em 0 .25em; text-wrap:balance }
@@ -96,6 +96,12 @@ a { color:var(--ink) }
 .prog { height:4px; background:var(--grid) } .prog i { display:block; height:100%; width:0; background:var(--redline) }
 
 
+/* phones: the sheet runs edge to edge, no outer margin or frame (Daniel, 3 Dec) */
+@media (max-width:600px) {
+  body { padding:0 !important }
+  .sheet { border:0; outline:0; padding:22px max(14px, env(safe-area-inset-right, 0px)) 28px max(14px, env(safe-area-inset-left, 0px)) }
+}
+
 /* site additions: the drawing-sheet frame of punchlistnotes.com */
 .sheet { background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:24px 24px; outline:1px solid var(--line); outline-offset:6px }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --grid:#1d2420 } }
@@ -129,7 +135,7 @@ a { color:var(--ink) }
 .cite { font:400 .8rem/1.45 var(--mono); margin:0; max-width:80ch; overflow-wrap:anywhere }
 #studyTable td, #studyTable th { white-space:nowrap } #studyTable td:nth-child(2) { white-space:normal; min-width:200px }
 .hero { margin:1.1em 0 .3em } .hero canvas { border:1px solid var(--line) }
-.herocap { margin:.2em 0 .6em; min-height:3.4em; max-width:none } .herocap .btn { padding:3px 10px; font-size:.7rem; margin-left:6px }
+.herocap { margin:.2em 0 .6em; min-height:3.4em; max-width:90ch } .herocap .btn { padding:3px 10px; font-size:.7rem; margin-left:6px }
 .heronote { font-size:.92rem; color:var(--soft); max-width:72ch; margin:0 0 .4em }
 </style>
 </head>
@@ -800,7 +806,7 @@ study.settings.forEach((st,k)=>{ const s=st.rules; const offSet=new Set(IDS.filt
 (function(){
 'use strict';
 const FD=JSON.parse(document.getElementById('fulldata').textContent); const FULL=FD.on===true;
-const MODEL={name:'The Floor Game',version:'10',file:'sim10.js',sha256:'cfadd0b3dbffc4abac876cc105c581d13f80a37d1af6904311ae0c8ec91a94bb',page:'pre-2026-12-03'};
+const MODEL={name:'The Floor Game',version:'10',file:'sim10.js',sha256:'cfadd0b3dbffc4abac876cc105c581d13f80a37d1af6904311ae0c8ec91a94bb',page:'pre-2026-12-04'};
 setSchedule(JSON.parse(document.getElementById('sched').textContent));
 const SUM=JSON.parse(document.getElementById('summary').textContent);
 const CFG0=Object.assign({},CFG);
@@ -1145,7 +1151,7 @@ function heroGeom(){ const cv=$('hero'), W=cv.clientWidth||900, H=Math.round(Mat
 function heroAxes(x,g,L){ const X=w=>g.m.l+w/L*g.pw, Y=v=>g.m.t+g.ph-Math.min(v,HERO.YMAX)/HERO.YMAX*g.ph;
  x.font='11px '+css('--mono'); x.fillStyle=css('--soft'); x.strokeStyle=css('--grid'); x.lineWidth=1;
  for(let v=10;v<=HERO.YMAX;v+=10){ x.beginPath(); x.moveTo(g.m.l,Y(v)); x.lineTo(g.W-g.m.r,Y(v)); x.stroke(); x.fillText(String(v),4,Y(v)+4); }
- const stepY=g.W<560?20:10; for(let yr=0;yr*52<=L;yr+=stepY)x.fillText(yr?'year '+yr:'0',X(yr*52)-(yr?20:3),g.H-8);
+ const stepY=g.W<560?20:10; for(let yr=0;yr*52<=L;yr+=stepY){ const t=yr?'year '+yr:'0', tw=x.measureText(t).width; x.fillText(t,Math.max(2,Math.min(g.W-g.m.r-tw,X(yr*52)-(yr?tw/2:3))),g.H-8); }
  x.strokeStyle=css('--soft'); x.setLineDash([4,4]); x.beginPath(); x.moveTo(X(WEEK33),g.m.t); x.lineTo(X(WEEK33),g.m.t+g.ph); x.stroke(); x.setLineDash([]);
  return {X,Y}; }
 function heroDraw(upto){ const g=heroGeom(), cv=g.cv; if(cv.width!==Math.round(g.W*g.d)){ cv.width=Math.round(g.W*g.d); cv.height=Math.round(g.H*g.d); } cv.style.height=g.H+'px';
