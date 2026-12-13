@@ -277,3 +277,7 @@ h1.sheet-title { font-size: clamp(3rem, 11vw, 6.5rem); }
 .prose { display: grid; gap: 1em; max-width: 68ch; font-size: 1.125rem; }
 .prose p { margin: 0; }
 .prose .sig { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* the register on the cover sheet (13 Dec) */
+.issues { display: grid; gap: 14px; }
+.issues h2 { margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
