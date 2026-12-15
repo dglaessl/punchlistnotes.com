@@ -276,3 +276,20 @@ h1.sheet-title { font-size: clamp(3rem, 11vw, 6.5rem); }
 /* the register on the cover sheet (13 Dec) */
 .issues { display: grid; gap: 14px; }
 .issues h2 { margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* running text on a sheet (About and, later, the issues) */
+.prose { display: grid; gap: 1em; max-width: 68ch; font-size: 1.125rem; }
+.prose p { margin: 0; }
+.prose .sig { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* a piece on a sheet: the preamble (15 Dec) and, later, the issues */
+.piece-lede { max-width: 46rem; }
+.piece-lede .positioning { font-size: clamp(1.25rem, 2.6vw, 1.6rem); line-height: 1.3; }
+.byline { margin: 6px 0 0; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.piece h2 { margin: 1.4em 0 0; font-family: var(--font-display); font-weight: 800; font-stretch: 80%; font-variation-settings: "wdth" 80; font-size: 1.5rem; line-height: 1.15; scroll-margin-top: 1rem; }
+.piece blockquote { margin: 0.4em 0; padding: 0.1em 0 0.1em 1em; border-left: 2px solid var(--redline); font-style: italic; font-size: 1.35rem; line-height: 1.35; text-wrap: balance; }
+.piece a { color: var(--ink); text-decoration-color: var(--redline); text-underline-offset: 3px; }
+.piece a.fn { text-decoration: none; color: var(--redline); padding: 0 1px; }
+.piece .sources { margin: 0; padding-left: 1.3em; display: grid; gap: 0.6em; font-size: 0.95rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.piece .sources li { scroll-margin-top: 1rem; }
+.piece .made { margin-top: 0.8em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--ink-soft); }
