@@ -6,6 +6,8 @@ Static site for Punch List, served by GitHub Pages. Every page is a drawing shee
 |---|---|---|
 | `/` | 00 Cover, with the register of planned and published issues (`/#register`) | `index.html` |
 | `/issues/` | sends readers to `/#register` (the register was a sheet of its own until 13 Dec 2026) | `issues/index.html` |
+| `/about/` | 01 About | `about/index.html` |
+| `/sources/` | 02 Sources (every source the pieces cite, added when a piece is published) | `sources/index.html` |
 | `/floor-game/` | X-03 The Floor Game | built in `field_notes/experiments/floor-game/v10/site` (`node build-site.js`, the **pre** build until paper 3's preprint, then the full build) |
 | `/dare-to/` | The preamble, "Dare to" (register row 00), published 15 Dec 2026 | `dare-to/index.html`, built from the final text by `field_notes/drafts/issues/launch/build_preamble_web_sheet_2026-12-15.py` |
 | any missing path | 404 | `404.html` |
