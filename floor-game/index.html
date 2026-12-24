@@ -158,7 +158,7 @@ a { color:var(--ink) }
   <h2 id="h-how">How the game works</h2>
   <ul class="rules">
     <li><b>Players</b>Twenty at the start. Six form a bloc that votes together and wants control of the rules. The rest cooperate.</li>
-    <li><b>Each week</b>Players propose rule changes, vote and ask judges to settle disputes. Turnout is the share who vote. Agora, the real game this is built on, has 0.375.</li>
+    <li><b>Each week</b>Players propose rule changes, vote and ask judges to settle disputes. Turnout is the share who vote. For Agora, the real game this is built on, we estimate 0.375 from its routine votes.</li>
     <li><b>Protections</b>Agora's own: bigger majorities for higher rules, a rule against freezing the game, calls for judgement, a quorum, public fora and regular elections.</li>
     <li><b>Exit</b>Cooperators who are unhappy leave. Newcomers arrive. Bloc members can leave too.</li>
     <li><b>Lost by exit</b>The bloc holds a majority because the others left, for a year or more. Not by winning a vote: by being the ones who stayed.</li>
@@ -173,7 +173,7 @@ a { color:var(--ink) }
     <p><b>1. A right of return.</b> Players who left may come back. Does that bring a lost game back to health, or does it only stop games being lost?</p>
     <p><b>2. A participation floor.</b> Every change needs a minimum number of yes votes, so a small bloc cannot pass rules alone. Does the game survive the floor?</p>
   </div>
-  <p>Both were tested in a preregistered experiment: the predictions were written down and frozen before any game was played.</p>
+  <p>Both were tested in a preregistered experiment: the predictions were written down and frozen before the run that judged them. Test games had been played before.</p>
 </section>
 
 
@@ -271,7 +271,7 @@ a { color:var(--ink) }
 <section aria-labelledby="h-lim">
   <h2 id="h-lim">What this is, and what it is not</h2>
   <ul class="plain">
-    <li>A model of one nomic game, Agora, calibrated on its public record since 1993. Not a model of a country.</li>
+    <li>A model of one nomic game, Agora. Its pace and its comings and goings are measured from Agora's public record since 1993. It has not been validated against history, and it is not a model of a country.</li>
     <li>The experiment's claims were written down and frozen before the run. They are judged in the paper, not on this page.</li>
     
     <li>The game has no way for voice to act outside the rules. Crowds in the street are not in it.</li>
@@ -806,7 +806,7 @@ study.settings.forEach((st,k)=>{ const s=st.rules; const offSet=new Set(IDS.filt
 (function(){
 'use strict';
 const FD=JSON.parse(document.getElementById('fulldata').textContent); const FULL=FD.on===true;
-const MODEL={name:'The Floor Game',version:'10',file:'sim10.js',sha256:'cfadd0b3dbffc4abac876cc105c581d13f80a37d1af6904311ae0c8ec91a94bb',page:'pre-2026-12-04'};
+const MODEL={name:'The Floor Game',version:'10',file:'sim10.js',sha256:'cfadd0b3dbffc4abac876cc105c581d13f80a37d1af6904311ae0c8ec91a94bb',page:'pre-2026-12-24'};
 setSchedule(JSON.parse(document.getElementById('sched').textContent));
 const SUM=JSON.parse(document.getElementById('summary').textContent);
 const CFG0=Object.assign({},CFG);
@@ -908,7 +908,7 @@ function readHash(){ const h=location.hash.slice(1); if(!h)return false; const k
 
 // ---- rule sets and moments in history (result text comes only from the full build's data)
 const PRESETS=[
- {id:'base',kind:'rules',name:"Agora's rules",set:{},card:"<b>Agora's rules.</b> The real game's settings: turnout 0.375, exit open, no right of return, no floor, every protection in force. The baseline the experiment compares against."},
+ {id:'base',kind:'rules',name:"Agora's rules",set:{},card:"<b>Agora's rules.</b> Agora's protections and pace, turnout 0.375, exit open, no floor. Here nobody who leaves comes back. In the real Agora many do; the next rule set adds that. The baseline the experiment compares against."},
  {id:'return',kind:'rules',name:'Add a right of return',set:{k1:1},card:"<b>A right of return.</b> Players who left come back at the rate Agora's record shows, in the role they left. Does a lost game come back?"},
  {id:'coop',kind:'rules',name:'Return as cooperators',set:{k1:1,role:'coop'},card:"<b>Return as cooperators.</b> The same return rate, but everyone who comes back sides with the cooperators. An optimistic assumption: try it against the one above."},
  {id:'floor',kind:'rules',name:'Add a floor of 4 yes votes',set:{floor:0.2},card:"<b>A participation floor.</b> Every change needs at least 4 yes votes out of 20, so a small bloc cannot pass rules alone. What else stops passing?"},
