@@ -198,6 +198,7 @@ h1 .mark path {
   text-transform: uppercase;
 }
 .first-issue time { color: var(--redline); }
+.lower .titleblock { grid-column: -2 / -1; }
 
 .titleblock {
   border: 1.5px solid var(--ink);
